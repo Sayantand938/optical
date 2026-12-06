@@ -7,6 +7,8 @@ All notable changes to Optical are listed here, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-06
+
 ### Added
 - Orders: a new-order wizard that saves its progress as a draft, an order page with
   a balance hero, a status flow (Ordered, In Lab/Fitting, Ready, Delivered, Cancelled)

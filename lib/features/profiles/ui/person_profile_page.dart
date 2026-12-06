@@ -357,8 +357,24 @@ class _History<T extends Person> extends StatelessWidget {
 }
 
 /// Stat tiles in rows of two. On wide screens the rows fill the height they
-/// are given and alternate between a wide and a narrow tile (the bento look);
+/// are given and pair a wide tile with a narrow one (the bento look), the
+/// wide one going to the tile with more text;
 /// on phones they are equal and as tall as their content.
+/// How much a tile has to show: its value and hint, and a progress bar
+/// (counted as a few characters).
+int _weight(ProfileStat s) =>
+    (s.number != null ? (s.format ?? (v) => '$v')(s.number!) : s.text!).length +
+    s.hint.length +
+    (s.progress == null ? 0 : 8);
+
+/// Widths for a pair of tiles: the one with more to say gets the wider
+/// slot. When they weigh about the same, the wide slot alternates by row.
+List<int> _flexes(List<ProfileStat> pair, {required bool alternate}) {
+  final diff = _weight(pair[0]) - _weight(pair[1]);
+  if (diff.abs() <= 2) return alternate ? [3, 2] : [2, 3];
+  return diff > 0 ? [3, 2] : [2, 3];
+}
+
 class _StatBento extends StatelessWidget {
   const _StatBento({required this.stats, required this.wide});
   final List<ProfileStat> stats;
@@ -389,7 +405,7 @@ class _StatBento extends StatelessWidget {
     for (var i = 0; i < stats.length; i += 2) {
       final pair = stats.sublist(i, (i + 2).clamp(0, stats.length));
       final flexes = wide && pair.length == 2
-          ? ((i ~/ 2).isEven ? [3, 2] : [2, 3])
+          ? _flexes(pair, alternate: (i ~/ 2).isEven)
           : [1, 1];
       final row = Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,

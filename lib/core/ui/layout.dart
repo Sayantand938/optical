@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config.dart';
 import '../theme.dart';
 import 'motion.dart';
 import 'widgets.dart';
-import '../config.dart';
 
 /// Width of the page area once the sidebar is taken off (see `AppShell`).
 double pageWidth(BuildContext context) {

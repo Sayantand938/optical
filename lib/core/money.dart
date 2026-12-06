@@ -14,3 +14,6 @@ String paiseToInput(int paise) =>
     paise % 100 == 0 ? '${paise ~/ 100}' : (paise / 100).toStringAsFixed(2);
 
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// [dateOnly] for an optional date.
+DateTime? dateOnlyOrNull(DateTime? d) => d == null ? null : dateOnly(d);

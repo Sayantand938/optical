@@ -50,8 +50,17 @@ jobs:
             exit 1
           }
 
+      # Includes test/architecture_test.dart, which checks the import rules.
       - name: Test
-        run: flutter test
+        run: flutter test --coverage
+
+      - name: Check the coverage floor
+        run: tool/check_coverage.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lcov
+          path: coverage/lcov.info
 
   linux:
     name: Linux build

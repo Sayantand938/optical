@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,8 +8,8 @@ import '../../../core/core.dart';
 import '../../../core/ui/ui.dart';
 import '../../auth/auth.dart';
 import '../domain/prescription.dart';
-import 'order_wizard_widgets.dart';
 import 'prescription_form.dart';
+import 'wizard_chrome.dart';
 
 /// Add or change an order's prescription (`/orders/:id/prescription`).
 class PrescriptionPage extends ConsumerStatefulWidget {
@@ -26,7 +28,7 @@ class _PrescriptionPageState extends ConsumerState<PrescriptionPage>
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -36,7 +38,7 @@ class _PrescriptionPageState extends ConsumerState<PrescriptionPage>
     if (!mounted) return;
     setState(() {
       _existing = saved != null;
-      _value = saved ?? Prescription.blank(dateOnly(DateTime.now()));
+      _value = saved ?? Prescription.blank(dateOnly(ref.read(clockProvider)()));
     });
   }
 

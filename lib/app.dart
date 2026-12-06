@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/config.dart';
 import 'core/palettes.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
-import 'features/settings/domain/app_settings.dart';
-import 'features/settings/ui/settings_controller.dart';
-import 'core/config.dart';
+import 'features/settings/settings.dart';
 
 class OpticalApp extends ConsumerWidget {
   const OpticalApp({super.key});

@@ -47,13 +47,10 @@ class DriftPrescriptionRepository implements PrescriptionRepository {
         final now = _now();
         if (prescription.isEmpty) {
           if (existing == null) return;
-          await (_db.update(
+          await _db.softDelete(
             _db.prescriptions,
-          )..where((p) => p.id.equals(existing.id))).write(
-            PrescriptionsCompanion(
-              deletedAt: Value(now),
-              updatedAt: Value(now),
-            ),
+            (p) => p.id.equals(existing.id),
+            now,
           );
           return;
         }

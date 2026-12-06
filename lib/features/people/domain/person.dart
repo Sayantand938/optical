@@ -2,7 +2,7 @@ import '../../../core/core.dart';
 
 /// What customers and consultants have in common: a named person with phone
 /// numbers. Each adds one field of its own (age group, role).
-abstract class Person {
+abstract class Person with ValueEquality {
   const Person({
     required this.id,
     required this.salutation,
@@ -22,4 +22,15 @@ abstract class Person {
   final Gender? gender;
 
   String get displayName => '${salutation.label} $fullName';
+
+  @override
+  List<Object?> get props => [
+    id,
+    salutation,
+    fullName,
+    phone1,
+    phone2,
+    address,
+    gender,
+  ];
 }

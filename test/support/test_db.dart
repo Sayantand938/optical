@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:optical/core/database/database.dart';
 import 'package:optical/core/core.dart';
+import 'package:optical/core/database/database.dart';
 
 AppDatabase inMemoryDb() => AppDatabase(NativeDatabase.memory());
 

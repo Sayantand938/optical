@@ -14,4 +14,7 @@ class Customer extends Person {
   });
 
   final AgeGroup ageGroup;
+
+  @override
+  List<Object?> get props => [...super.props, ageGroup];
 }

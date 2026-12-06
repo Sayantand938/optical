@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
-import '../../../core/database/database.dart';
 import '../../../core/core.dart';
+import '../../../core/database/database.dart';
 import '../../auth/auth.dart';
 
 /// The rules for archiving a customer or consultant: only the Owner may, and

@@ -46,6 +46,8 @@ class _Customers extends Fake implements CustomerRepository {
   Stream<Map<String, int>> watchOrderCounts() => Stream.value({'c1': 3});
   @override
   Future<Customer?> getById(String id) async => _ravi;
+  @override
+  Stream<Customer?> watchById(String id) => Stream.value(_ravi);
 }
 
 const _meera = Consultant(
@@ -64,6 +66,8 @@ class _Consultants extends Fake implements ConsultantRepository {
   Stream<Map<String, int>> watchOrderCounts() => Stream.value({'k1': 2});
   @override
   Future<Consultant?> getById(String id) async => _meera;
+  @override
+  Stream<Consultant?> watchById(String id) => Stream.value(_meera);
 }
 
 class _Users extends Fake implements UserRepository {

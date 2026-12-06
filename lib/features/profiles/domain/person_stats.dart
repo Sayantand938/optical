@@ -1,5 +1,5 @@
-import '../../orders/orders.dart';
 import '../../../core/core.dart';
+import '../../orders/orders.dart';
 
 /// Numbers about one customer's or consultant's orders, for their profile.
 /// Cancelled orders count in [total] and [cancelled] but not in the money.

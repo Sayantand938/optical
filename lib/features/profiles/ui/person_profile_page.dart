@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,38 +11,8 @@ import '../../orders/orders.dart';
 import '../../people/people.dart';
 import '../domain/person_stats.dart';
 import 'order_timeline.dart';
-
-/// One tile in the stats grid of a profile.
-class ProfileStat {
-  const ProfileStat.count(
-    this.label,
-    this.icon,
-    int this.number,
-    this.hint, {
-    this.format,
-    this.warn = false,
-    this.progress,
-  }) : text = null;
-
-  const ProfileStat.text(this.label, this.icon, String this.text, this.hint)
-    : number = null,
-      format = null,
-      warn = false,
-      progress = null;
-
-  final String label;
-  final IconData icon;
-  final String hint;
-  final int? number;
-  final String Function(int)? format;
-  final String? text;
-
-  /// Draw the value in the warning colour.
-  final bool warn;
-
-  /// 0..1: shows a progress bar under the hint.
-  final double? progress;
-}
+import 'profile_hero.dart';
+import 'profile_stats.dart';
 
 String _capitalize(String s) =>
     s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
@@ -149,9 +121,9 @@ class _Profile<T extends Person> extends ConsumerWidget {
       onSelected: (a) {
         switch (a) {
           case _Action.edit:
-            context.push('${page.basePath}/${person.id}/edit');
+            unawaited(context.push('${page.basePath}/${person.id}/edit'));
           case _Action.delete:
-            page._delete(context, ref, person);
+            unawaited(page._delete(context, ref, person));
         }
       },
       itemBuilder: (_) => [
@@ -182,7 +154,7 @@ class _Profile<T extends Person> extends ConsumerWidget {
       onPressed: () => page._back(context),
     );
 
-    final hero = _ProfileHero(
+    final hero = ProfileHero(
       person: person,
       noun: _capitalize(page.noun),
       detail: page.detailOf(person),
@@ -207,7 +179,7 @@ class _Profile<T extends Person> extends ConsumerWidget {
                 index: 1,
                 child: _WithOrders<T>(
                   page: page,
-                  builder: (_, items, stats, revenue) => _StatBento(
+                  builder: (_, items, stats, revenue) => StatBento(
                     stats: page.statsFor(stats, revenue),
                     wide: false,
                   ),
@@ -261,7 +233,7 @@ class _Profile<T extends Person> extends ConsumerWidget {
                       index: 1,
                       child: _WithOrders<T>(
                         page: page,
-                        builder: (_, items, stats, revenue) => _StatBento(
+                        builder: (_, items, stats, revenue) => StatBento(
                           stats: page.statsFor(stats, revenue),
                           wide: true,
                         ),
@@ -306,7 +278,7 @@ class _WithOrders<T extends Person> extends ConsumerWidget {
       data: (items) => builder(
         context,
         items,
-        PersonStats.of(items, DateTime.now()),
+        PersonStats.of(items, ref.watch(todayProvider)),
         revenue,
       ),
     );
@@ -354,246 +326,4 @@ class _History<T extends Person> extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Stat tiles in rows of two. On wide screens the rows fill the height they
-/// are given and pair a wide tile with a narrow one, the wide slot alternating
-/// by row (the bento look);
-/// on phones they are equal and as tall as their content.
-/// How much a tile has to show: its value and hint, and a progress bar
-/// (counted as a few characters).
-int _weight(ProfileStat s) =>
-    (s.number != null ? (s.format ?? (v) => '$v')(s.number!) : s.text!).length +
-    s.hint.length +
-    (s.progress == null ? 0 : 8);
-
-/// Puts the tile with more to show in the wide slot of its row. The wide
-/// slot always alternates (left, then right), so the edges between columns
-/// never line up from one row to the next; that stagger is the bento look.
-/// Tiles that weigh about the same keep their order.
-List<ProfileStat> _arranged(List<ProfileStat> pair, {required bool wideLeft}) {
-  final diff = _weight(pair[0]) - _weight(pair[1]);
-  if (diff.abs() <= 2) return pair;
-  final firstIsHeavier = diff > 0;
-  return firstIsHeavier == wideLeft ? pair : pair.reversed.toList();
-}
-
-class _StatBento extends StatelessWidget {
-  const _StatBento({required this.stats, required this.wide});
-  final List<ProfileStat> stats;
-  final bool wide;
-
-  Widget _tile(BuildContext context, ProfileStat s) {
-    final scheme = Theme.of(context).colorScheme;
-    return StatCard(
-      label: s.label,
-      hint: s.hint,
-      icon: s.icon,
-      tint: s.warn ? scheme.error : null,
-      footer: s.progress == null ? null : PaidBar(fraction: s.progress!),
-      // Shrinks a long amount instead of overflowing a narrow phone card.
-      value: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: s.number != null
-            ? CountUp(value: s.number!, format: s.format ?? (v) => '$v')
-            : Text(s.text!, maxLines: 1),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var i = 0; i < stats.length; i += 2) {
-      final wideLeft = (i ~/ 2).isEven;
-      var pair = stats.sublist(i, (i + 2).clamp(0, stats.length));
-      if (wide && pair.length == 2) pair = _arranged(pair, wideLeft: wideLeft);
-      final flexes = wide && pair.length == 2
-          ? (wideLeft ? [3, 2] : [2, 3])
-          : [1, 1];
-      final row = Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          for (var j = 0; j < pair.length; j++)
-            Expanded(flex: flexes[j], child: _tile(context, pair[j])),
-        ],
-      );
-      rows.add(wide ? Expanded(child: row) : IntrinsicHeight(child: row));
-    }
-    return Column(spacing: 12, children: rows);
-  }
-}
-
-/// The identity tile: avatar, name, what they are and how to reach them.
-class _ProfileHero extends StatelessWidget {
-  const _ProfileHero({
-    required this.person,
-    required this.noun,
-    required this.detail,
-    this.fill = false,
-  });
-  final Person person;
-  final String noun;
-  final String detail;
-
-  /// The tile is stretched to a given height: the contact details drop to
-  /// the bottom, so the space opens up between them and the name instead of
-  /// as a blank patch under them. Needs bounded height, so wide layouts only.
-  final bool fill;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final oc = context.oc;
-    final fields = <(IconData, String, String)>[
-      // Phone and gender are always shown, side by side on the first row.
-      (Icons.phone_outlined, 'Phone', person.phone1),
-      (
-        Icons.person_outline_rounded,
-        'Gender',
-        person.gender?.label ?? 'Not set',
-      ),
-      if (person.phone2 != null && person.phone2!.isNotEmpty)
-        (Icons.phone_forwarded_outlined, 'Alternate phone', person.phone2!),
-      if (person.address != null && person.address!.isNotEmpty)
-        (Icons.location_on_outlined, 'Address', person.address!),
-    ];
-    final rows = <List<(IconData, String, String)>>[];
-    final shortFields = [
-      for (final f in fields)
-        if (f.$2 != 'Address') f,
-    ];
-    for (var i = 0; i < shortFields.length; i += 2) {
-      rows.add(shortFields.sublist(i, (i + 2).clamp(0, shortFields.length)));
-    }
-    rows.addAll([
-      for (final f in fields)
-        if (f.$2 == 'Address') [f],
-    ]);
-    Widget pill(String text) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: ShapeDecoration(
-        color: oc.onHero.withValues(alpha: 0.16),
-        shape: const StadiumBorder(),
-      ),
-      child: Text(
-        text,
-        style: theme.textTheme.labelMedium?.copyWith(color: oc.onHero),
-      ),
-    );
-    return HeroPanel(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 18,
-        mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          // Wide: avatar above the name, which uses the tile's height.
-          // Phone: avatar beside it.
-          Flex(
-            direction: fill ? Axis.vertical : Axis.horizontal,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 16,
-            children: [
-              InitialAvatar(person.fullName, radius: fill ? 40 : 30),
-              _MaybeExpanded(
-                expand: !fill,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    Text(
-                      person.displayName,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: oc.onHero,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [pill(noun), pill(detail)],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (fill) const Spacer(),
-          Divider(height: 1, color: oc.onHero.withValues(alpha: 0.2)),
-          // Short fields sit two to a row; an address takes the full row.
-          for (final row in rows)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 16,
-              children: [
-                for (final (icon, label, value) in row)
-                  Expanded(
-                    child: _HeroField(icon: icon, label: label, value: value),
-                  ),
-                if (row.length == 1 && row.single.$2 != 'Address')
-                  const Spacer(),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeroField extends StatelessWidget {
-  const _HeroField({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final oc = context.oc;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        Icon(icon, size: 20, color: oc.glint),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: oc.onHero.withValues(alpha: 0.7),
-                ),
-              ),
-              SelectableText(
-                value,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: oc.onHero,
-                  fontFeatures: tabularFigures,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// [Expanded] when [expand], otherwise the child as it is.
-class _MaybeExpanded extends StatelessWidget {
-  const _MaybeExpanded({required this.expand, required this.child});
-  final bool expand;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => expand ? Expanded(child: child) : child;
 }

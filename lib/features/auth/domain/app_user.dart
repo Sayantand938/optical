@@ -1,6 +1,6 @@
 import '../../../core/core.dart';
 
-class AppUser {
+class AppUser with ValueEquality {
   const AppUser({
     required this.id,
     required this.username,
@@ -16,4 +16,7 @@ class AppUser {
   final bool isActive;
 
   bool get isOwner => role == UserRole.owner;
+
+  @override
+  List<Object?> get props => [id, username, displayName, role, isActive];
 }

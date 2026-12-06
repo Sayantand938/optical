@@ -1,7 +1,8 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 
-import '../../../core/database/database.dart';
 import '../../../core/core.dart';
+import '../../../core/database/database.dart';
 import '../../auth/auth.dart';
 import '../domain/order.dart';
 import '../domain/order_repository.dart';
@@ -43,10 +44,12 @@ class DriftOrderRepository implements OrderRepository {
   Stream<List<OrderListItem>> watchList(OrderFilter filter) {
     final where = <String>['o.deleted_at IS NULL'];
     final vars = <Variable>[];
+    var orderBy = 'o.number DESC';
+    Variable<int>? exactNumber;
 
     final q = filter.query.trim();
     if (q.isNotEmpty) {
-      final like = '%${_escapeLike(q)}%';
+      final like = '%${escapeLike(q)}%';
       final parts = [
         "c.full_name LIKE ? ESCAPE '\\'",
         "c.phone1 LIKE ? ESCAPE '\\'",
@@ -60,6 +63,12 @@ class DriftOrderRepository implements OrderRepository {
       if (RegExp(r'^\d+$').hasMatch(digits)) {
         parts.add("CAST(o.number AS TEXT) LIKE ? ESCAPE '\\'");
         vars.add(Variable<String>('%$digits%'));
+        // "42" also finds 142 and 420, but order 42 itself comes first.
+        final n = int.tryParse(digits);
+        if (n != null) {
+          exactNumber = Variable<int>(n);
+          orderBy = '(o.number = ?) DESC, o.number DESC';
+        }
       }
       where.add('(${parts.join(' OR ')})');
     }
@@ -76,7 +85,7 @@ class DriftOrderRepository implements OrderRepository {
       vars.add(Variable<String>(filter.consultantId!));
     }
     if (filter.overdueOnly) {
-      final statuses = OrderRules.overdueStatuses;
+      const statuses = OrderRules.overdueStatuses;
       where.add(
         'o.promised_date IS NOT NULL AND o.promised_date < ? '
         'AND o.status IN (${List.filled(statuses.length, '?').join(', ')})',
@@ -94,12 +103,12 @@ SELECT o.*, c.full_name AS customer_name, c.phone1 AS customer_phone,
 FROM orders o JOIN customers c ON c.id = o.customer_id
 LEFT JOIN consultants k ON k.id = o.consultant_id
 WHERE ${where.join(' AND ')}
-ORDER BY o.number DESC''';
+ORDER BY $orderBy''';
 
     return _db
         .customSelect(
           sql,
-          variables: vars,
+          variables: [...vars, ?exactNumber],
           readsFrom: {_db.orders, _db.customers, _db.consultants, _db.payments},
         )
         .watch()
@@ -114,7 +123,10 @@ ORDER BY o.number DESC''';
                 consultantName: r.read<String?>('consultant_name'),
               ),
           ],
-        );
+        )
+        // Any write to the four tables re-runs the query; only pass on a
+        // result that is actually different.
+        .distinct(listEquals);
   }
 
   @override
@@ -125,12 +137,15 @@ ORDER BY o.number DESC''';
         readsFrom: {_db.orders, _db.payments},
       )
       .watch()
-      .asyncMap((_) => _loadDetail(orderId));
+      .asyncMap((_) => _loadDetail(orderId))
+      // Writes to other orders re-run this too; equal details are dropped.
+      .distinct();
 
   Future<OrderDetail?> _loadDetail(String orderId) async {
-    final row = await (_db.select(
-      _db.orders,
-    )..where((o) => o.id.equals(orderId))).getSingleOrNull();
+    final row =
+        await (_db.select(_db.orders)
+              ..where((o) => o.id.equals(orderId) & o.deletedAt.isNull()))
+            .getSingleOrNull();
     if (row == null) return null;
     final payments =
         await (_db.select(_db.payments)
@@ -199,23 +214,51 @@ ORDER BY o.number DESC''';
           );
         }
       }
+      final customer =
+          await (_db.select(_db.customers)
+                ..where((c) => c.id.equals(customerId) & c.deletedAt.isNull()))
+              .getSingleOrNull();
+      if (customer == null) {
+        throw const DomainException('The customer was not found');
+      }
+      if (consultantId != null) {
+        final consultant =
+            await (_db.select(_db.consultants)..where(
+                  (c) => c.id.equals(consultantId) & c.deletedAt.isNull(),
+                ))
+                .getSingleOrNull();
+        if (consultant == null) {
+          throw const DomainException('The consultant was not found');
+        }
+      }
       final id = newId();
-      final row = await _db
-          .into(_db.orders)
-          .insertReturning(
-            OrdersCompanion.insert(
-              id: Value(id),
-              number: number ?? await _nextNumber(),
-              customerId: customerId,
-              consultantId: Value(consultantId),
-              orderDate: dateOnly(orderDate),
-              promisedDate: Value(
-                promisedDate == null ? null : dateOnly(promisedDate),
+      final OrderRow row;
+      try {
+        row = await _db
+            .into(_db.orders)
+            .insertReturning(
+              OrdersCompanion.insert(
+                id: Value(id),
+                number: number ?? await _nextNumber(),
+                customerId: customerId,
+                consultantId: Value(consultantId),
+                orderDate: dateOnly(orderDate),
+                promisedDate: Value(dateOnlyOrNull(promisedDate)),
+                status: status,
+                totalAmount: totalAmount,
               ),
-              status: status,
-              totalAmount: totalAmount,
-            ),
+            );
+      } on Exception catch (e) {
+        // Lost a race for the number (another app instance, or a restore).
+        // The error may arrive wrapped, so match on the message.
+        if (e.toString().contains('UNIQUE constraint failed: orders.number')) {
+          throw const DomainException(
+            'That order ID was just taken. Pick another on the '
+            '"Dates and status" step.',
           );
+        }
+        rethrow;
+      }
       if (firstPayment != null) {
         await _insertPayment(id, firstPayment, receivedBy);
       }
@@ -244,9 +287,7 @@ ORDER BY o.number DESC''';
       orderId,
       OrdersCompanion(
         orderDate: Value(dateOnly(orderDate)),
-        promisedDate: Value(
-          promisedDate == null ? null : dateOnly(promisedDate),
-        ),
+        promisedDate: Value(dateOnlyOrNull(promisedDate)),
         totalAmount: Value(totalAmount),
       ),
     );
@@ -284,11 +325,15 @@ ORDER BY o.number DESC''';
         'Only the Owner can adjust the delivery date',
       );
     }
-    final d = await _require(orderId);
-    if (d.order.status != OrderStatus.delivered) {
-      throw const DomainException('The order is not Delivered');
-    }
-    await _touch(orderId, OrdersCompanion(deliveredAt: Value(at)));
+    await _db.transaction(() async {
+      final d = await _require(orderId);
+      if (d.order.status != OrderStatus.delivered) {
+        throw const DomainException('The order is not Delivered');
+      }
+      final e = OrderRules.deliveredAtError(at, d.order.orderDate);
+      if (e != null) throw DomainException(e);
+      await _touch(orderId, OrdersCompanion(deliveredAt: Value(at)));
+    });
   }
 
   @override
@@ -342,11 +387,10 @@ ORDER BY o.number DESC''';
   Future<void> deletePayment(String paymentId, UserRole role) =>
       _db.transaction(() async {
         final p = await _ownerPayment(paymentId, role);
-        final now = _now();
-        await (_db.update(
+        await _db.softDelete(
           _db.payments,
-        )..where((x) => x.id.equals(paymentId))).write(
-          PaymentsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+          (x) => x.id.equals(paymentId),
+          _now(),
         );
         await _touch(p.orderId, const OrdersCompanion());
       });
@@ -394,6 +438,3 @@ ORDER BY o.number DESC''';
         changes.copyWith(updatedAt: Value(_now())),
       );
 }
-
-String _escapeLike(String s) =>
-    s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');

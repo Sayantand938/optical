@@ -103,7 +103,7 @@ class StatusTrack extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final oc = context.oc;
-    final chain = OrderRules.chain;
+    const chain = OrderRules.chain;
     final cancelled = status == OrderStatus.cancelled;
     final current = chain.indexOf(status);
     final active = onDark ? oc.glint : theme.colorScheme.primary;
@@ -268,7 +268,7 @@ class PaidBar extends StatelessWidget {
     final oc = context.oc;
     final target = fraction.clamp(0.0, 1.0);
     return ClipPath(
-      clipper: ShapeBorderClipper(shape: const StadiumBorder()),
+      clipper: const ShapeBorderClipper(shape: StadiumBorder()),
       child: Container(
         height: height,
         color: onDark

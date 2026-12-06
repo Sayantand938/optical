@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/core.dart';
 import '../../../core/ui/ui.dart';
 import '../../auth/auth.dart';
 import '../domain/person.dart';
@@ -24,6 +25,7 @@ class PeopleListPage<T extends Person> extends ConsumerStatefulWidget {
     required this.detailHeader,
     required this.detailOptions,
     required this.detailOf,
+    required this.watchOrderCounts,
     this.wide,
   });
 
@@ -45,6 +47,9 @@ class PeopleListPage<T extends Person> extends ConsumerStatefulWidget {
   final String detailHeader;
   final List<String> detailOptions;
   final String Function(T person) detailOf;
+
+  /// Orders per person id, shown on each card.
+  final AsyncValue<Map<String, int>> Function(WidgetRef ref) watchOrderCounts;
   final Widget Function(
     String query,
     ValueChanged<String> onQuery,
@@ -76,6 +81,8 @@ class _PeopleListPageState<T extends Person>
     final people = widget
         .watch(ref, _query)
         .whenData((l) => _filter.apply(l, widget.detailOf));
+    final counts = widget.watchOrderCounts(ref).value ?? const {};
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
@@ -114,25 +121,120 @@ class _PeopleListPageState<T extends Person>
                         padding: EdgeInsets.only(
                           bottom: listBottomInset(context),
                         ),
-                        itemCount: list.length,
+                        // One more than the people: the count heads the list.
+                        itemCount: list.length + 1,
                         itemBuilder: (context, i) {
-                          final p = list[i];
-                          return ListCard(
-                            index: i,
-                            child: ListTile(
-                              leading: InitialAvatar(p.fullName),
-                              title: Text(p.displayName),
-                              subtitle: Text(widget.subtitleOf(p)),
-                              trailing: const Icon(Icons.chevron_right_rounded),
-                              onTap: () =>
-                                  context.push('${widget.basePath}/${p.id}'),
-                            ),
+                          if (i == 0) {
+                            return Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+                              child: Text(
+                                list.length == 1
+                                    ? '1 ${widget.noun}'
+                                    : '${list.length} ${widget.noun}s',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            );
+                          }
+                          final p = list[i - 1];
+                          return _PersonCard(
+                            index: i - 1,
+                            name: p.fullName,
+                            title: p.displayName,
+                            subtitle: widget.subtitleOf(p),
+                            orders: counts[p.id] ?? 0,
+                            onTap: () =>
+                                context.push('${widget.basePath}/${p.id}'),
                           );
                         },
                       ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One person on the phone list: avatar, name and details, order count.
+class _PersonCard extends StatelessWidget {
+  const _PersonCard({
+    required this.index,
+    required this.name,
+    required this.title,
+    required this.subtitle,
+    required this.orders,
+    required this.onTap,
+  });
+  final int index;
+  final String name;
+  final String title;
+  final String subtitle;
+  final int orders;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return FadeSlideIn(
+      index: index,
+      child: Padding(
+        padding: listCardMargin,
+        child: Pressable(
+          onTap: onTap,
+          semanticLabel: '$title, $orders orders',
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            decoration: cardDecoration(context),
+            child: Row(
+              spacing: 12,
+              children: [
+                InitialAvatar(name, radius: 22),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: muted,
+                          fontFeatures: tabularFigures,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '$orders',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontFeatures: tabularFigures,
+                      ),
+                    ),
+                    Text(
+                      orders == 1 ? 'order' : 'orders',
+                      style: theme.textTheme.labelSmall?.copyWith(color: muted),
+                    ),
+                  ],
+                ),
+                Icon(Icons.chevron_right_rounded, color: muted),
+              ],
+            ),
+          ),
         ),
       ),
     );

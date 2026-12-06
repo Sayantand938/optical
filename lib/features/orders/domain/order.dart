@@ -1,6 +1,6 @@
 import '../../../core/core.dart';
 
-class Order {
+class Order with ValueEquality {
   const Order({
     required this.id,
     required this.number,
@@ -27,12 +27,25 @@ class Order {
 
   /// Shown to people, e.g. `ORD-0042`. The UUID [id] is the real identity.
   String get code => formatOrderNumber(number);
+
+  @override
+  List<Object?> get props => [
+    id,
+    number,
+    customerId,
+    consultantId,
+    orderDate,
+    promisedDate,
+    status,
+    deliveredAt,
+    totalAmount,
+  ];
 }
 
 String formatOrderNumber(int number) =>
     'ORD-${number.toString().padLeft(4, '0')}';
 
-class Payment {
+class Payment with ValueEquality {
   const Payment({
     required this.id,
     required this.orderId,
@@ -52,6 +65,9 @@ class Payment {
 
   /// User id. Users are never deleted, so this always resolves.
   final String receivedBy;
+
+  @override
+  List<Object?> get props => [id, orderId, amount, paidAt, method, receivedBy];
 }
 
 /// What the user enters when recording a payment.
@@ -66,17 +82,20 @@ class PaymentDraft {
   final PaymentMethod method;
 }
 
-class OrderDetail {
+class OrderDetail with ValueEquality {
   const OrderDetail({required this.order, required this.payments});
   final Order order;
   final List<Payment> payments;
 
   int get paid => payments.fold(0, (sum, p) => sum + p.amount);
   int get balance => order.totalAmount - paid;
+
+  @override
+  List<Object?> get props => [order, payments];
 }
 
 /// One row of the orders list.
-class OrderListItem {
+class OrderListItem with ValueEquality {
   const OrderListItem({
     required this.order,
     required this.customerName,
@@ -93,6 +112,15 @@ class OrderListItem {
   final String? consultantName;
 
   int get balance => order.totalAmount - paid;
+
+  @override
+  List<Object?> get props => [
+    order,
+    customerName,
+    customerPhone,
+    paid,
+    consultantName,
+  ];
 }
 
 class OrderFilter {

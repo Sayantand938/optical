@@ -4,90 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/core.dart';
 import '../../../core/ui/ui.dart';
 import '../domain/person.dart';
+import 'person_fields.dart';
+import 'person_preview.dart';
 
-/// The text boxes and choices every person form shares, with their state.
-/// A form creates one in `initState`-time (`late final`), puts [PersonFields]
-/// in its tree and calls [dispose].
-class PersonFormController {
-  PersonFormController([Person? initial])
-    : name = TextEditingController(text: initial?.fullName),
-      phone1 = TextEditingController(text: initial?.phone1),
-      phone2 = TextEditingController(text: initial?.phone2),
-      address = TextEditingController(text: initial?.address),
-      salutation = initial?.salutation,
-      gender = initial?.gender;
+export 'person_fields.dart' show PersonFields, PersonFormController;
 
-  final TextEditingController name;
-  final TextEditingController phone1;
-  final TextEditingController phone2;
-  final TextEditingController address;
-  Salutation? salutation;
-  Gender? gender;
-
-  void dispose() {
-    name.dispose();
-    phone1.dispose();
-    phone2.dispose();
-    address.dispose();
-  }
-}
-
-/// The shared fields of a person form. [extra] is the field that differs
-/// (age group or role) and sits under the phone numbers.
-class PersonFields extends StatelessWidget {
-  const PersonFields({super.key, required this.controller, this.extra});
-  final PersonFormController controller;
-  final Widget? extra;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 16,
-    children: [
-      ChoiceField<Salutation>(
-        label: 'Salutation',
-        values: Salutation.values,
-        labelOf: (s) => s.label,
-        value: controller.salutation,
-        onChanged: (v) => controller.salutation = v,
-      ),
-      TextFormField(
-        controller: controller.name,
-        decoration: const InputDecoration(labelText: 'Full name'),
-        textCapitalization: TextCapitalization.words,
-        validator: (v) => requiredText(v, 'Name'),
-      ),
-      PhoneField(
-        controller: controller.phone1,
-        label: 'Phone',
-        validator: phoneRequired,
-      ),
-      PhoneField(
-        controller: controller.phone2,
-        label: 'Phone 2 (optional)',
-        validator: phoneOptional,
-      ),
-      ?extra,
-      ChoiceField<Gender>(
-        label: 'Gender',
-        values: Gender.values,
-        labelOf: (g) => g.label,
-        value: controller.gender,
-        allowNone: true,
-        onChanged: (v) => controller.gender = v,
-      ),
-      TextFormField(
-        controller: controller.address,
-        decoration: const InputDecoration(labelText: 'Address (optional)'),
-        textCapitalization: TextCapitalization.sentences,
-        minLines: 2,
-        maxLines: 4,
-      ),
-    ],
-  );
-}
-
-/// The whole form body: the shared fields, [extra], and a Save button.
+/// The whole form page body: the shared fields, [extra], and a floating Save
+/// bar. On wide windows a live identity tile (the name as typed, phone and
+/// gender) sits beside the fields.
+///
+/// [noun] (lower case, "customer") and [detail] (the age group or role
+/// picked so far) only feed that tile. Scrolling content leaves room for the
+/// bar at the bottom.
 class PersonFormView extends StatelessWidget {
   const PersonFormView({
     super.key,
@@ -96,6 +24,8 @@ class PersonFormView extends StatelessWidget {
     required this.busy,
     required this.onSave,
     this.extra,
+    this.noun = 'person',
+    this.detail,
   });
 
   final GlobalKey<FormState> formKey;
@@ -103,22 +33,110 @@ class PersonFormView extends StatelessWidget {
   final bool busy;
   final VoidCallback onSave;
   final Widget? extra;
+  final String noun;
+  final String? detail;
 
   @override
-  Widget build(BuildContext context) => Form(
-    key: formKey,
-    child: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        PersonFields(controller: controller, extra: extra),
-        const SizedBox(height: 24),
-        FilledButton(
-          onPressed: busy ? null : onSave,
-          child: const Text('Save'),
+  Widget build(BuildContext context) {
+    final wide = isWideLayout(context);
+    final side = wide ? 32.0 : 16.0;
+    final fields = PersonFields(controller: controller, extra: extra);
+    return Form(
+      key: formKey,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                side,
+                8,
+                side,
+                24 + Sizes.floatingBarClearance,
+              ),
+              children: [
+                if (wide)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 20,
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: FadeSlideIn(
+                          child: PersonPreview(
+                            controller: controller,
+                            noun: noun,
+                            detail: detail,
+                          ),
+                        ),
+                      ),
+                      Expanded(flex: 7, child: fields),
+                    ],
+                  )
+                else
+                  fields,
+              ],
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SaveBar(busy: busy, onSave: onSave, side: side),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The Save button, floating over the bottom of the form.
+class SaveBar extends StatelessWidget {
+  const SaveBar({
+    super.key,
+    required this.busy,
+    required this.onSave,
+    required this.side,
+  });
+  final bool busy;
+  final VoidCallback onSave;
+  final double side;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final wide = isWideLayout(context);
+    final button = DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: squircle(Radii.medium),
+        shadows: [
+          BoxShadow(
+            color: scheme.shadow.withValues(alpha: dark ? 0.5 : 0.22),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(minimumSize: Size(wide ? 150 : 0, 48)),
+        onPressed: busy ? null : onSave,
+        icon: const Icon(Icons.check_rounded),
+        label: const Text('Save'),
+      ),
+    );
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(side, 12, side, 14),
+        child: Row(
+          children: [
+            if (wide) const Spacer(),
+            if (wide) button else Expanded(child: button),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// Saves a person from a form: warns about a likely duplicate, saves, then

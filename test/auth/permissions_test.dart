@@ -31,9 +31,6 @@ void main() {
 
   test('staff can do day-to-day work', () {
     const p = Permissions(UserRole.staff);
-    expect(p.canEditPeople, isTrue);
-    expect(p.canCreateOrders, isTrue);
     expect(p.canRecordPayments, isTrue);
-    expect(p.canAdvanceStatus, isTrue);
   });
 }

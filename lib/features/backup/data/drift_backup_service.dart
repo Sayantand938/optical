@@ -3,17 +3,9 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
-import '../../../core/database/database.dart';
 import '../../../core/core.dart';
+import '../../../core/database/database.dart';
 import '../domain/backup_service.dart';
-
-const _requiredTables = [
-  'users',
-  'customers',
-  'consultants',
-  'orders',
-  'payments',
-];
 
 class DriftBackupService implements BackupService {
   DriftBackupService(
@@ -99,7 +91,7 @@ class DriftBackupService implements BackupService {
           .select("SELECT name FROM sqlite_master WHERE type = 'table'")
           .map((r) => r['name'] as String)
           .toSet();
-      if (!_requiredTables.every(tables.contains)) throw notBackup;
+      if (!_db.requiredTableNames.every(tables.contains)) throw notBackup;
 
       final version = db.select('PRAGMA user_version').first.values.first;
       if (version is! int || version < 1) throw notBackup;
@@ -126,7 +118,7 @@ class DriftBackupService implements BackupService {
       final owners =
           db
                   .select(
-                    "SELECT COUNT(*) AS n FROM users "
+                    'SELECT COUNT(*) AS n FROM users '
                     "WHERE role = 'owner' AND is_active = 1 AND deleted_at IS NULL",
                   )
                   .first['n']

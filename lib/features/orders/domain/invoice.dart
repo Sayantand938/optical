@@ -44,18 +44,6 @@ class InvoiceData {
 
   /// `Invoice-ORD-0042.pdf`: the name a shared or saved file gets.
   String get fileName => 'Invoice-${order.code}.pdf';
-
-  InvoiceData withPrescription(Prescription? value) => InvoiceData(
-    shop: shop,
-    order: order,
-    customerName: customerName,
-    customerPhone: customerPhone,
-    customerAddress: customerAddress,
-    consultantName: consultantName,
-    payments: payments,
-    issuedOn: issuedOn,
-    prescription: value,
-  );
 }
 
 /// Turns an [InvoiceData] into a PDF.

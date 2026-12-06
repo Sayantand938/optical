@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'config.dart';
 import 'enums.dart';
 import 'palettes.dart';
-import 'config.dart';
 
 /// Corner radii used across the app, so shapes stay consistent.
 abstract final class Radii {

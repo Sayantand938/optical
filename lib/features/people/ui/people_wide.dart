@@ -68,6 +68,10 @@ class WidePeopleView<T extends Person> extends ConsumerWidget {
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
     final nameHeader = '${noun[0].toUpperCase()}${noun.substring(1)}';
+    // The cards count everyone, whatever is typed in the search box.
+    final all = watch(ref, '').value ?? const [];
+    final withOrders = all.where((p) => (counts[p.id] ?? 0) > 0).length;
+    final orderTotal = all.fold(0, (sum, p) => sum + (counts[p.id] ?? 0));
 
     return Scaffold(
       body: ContentWidth(
@@ -80,6 +84,38 @@ class WidePeopleView<T extends Person> extends ConsumerWidget {
               subtitle: people.maybeWhen(
                 data: (l) => l.length == 1 ? '1 $noun' : '${l.length} ${noun}s',
                 orElse: () => null,
+              ),
+            ),
+            const SizedBox(height: 20),
+            FadeSlideIn(
+              child: Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: StatCard(
+                      label: '${nameHeader}s',
+                      icon: Icons.groups_outlined,
+                      value: CountUp(value: all.length, format: (v) => '$v'),
+                      hint: 'On the books',
+                    ),
+                  ),
+                  Expanded(
+                    child: StatCard(
+                      label: 'With orders',
+                      icon: Icons.receipt_long_outlined,
+                      value: CountUp(value: withOrders, format: (v) => '$v'),
+                      hint: 'At least one order',
+                    ),
+                  ),
+                  Expanded(
+                    child: StatCard(
+                      label: 'Orders',
+                      icon: Icons.shopping_bag_outlined,
+                      value: CountUp(value: orderTotal, format: (v) => '$v'),
+                      hint: 'Across all ${noun}s',
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 20),

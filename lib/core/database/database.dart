@@ -4,4 +4,5 @@ library;
 
 export 'app_database.dart';
 export 'database_location.dart';
+export 'sync_writes.dart';
 export 'tables.dart' show newId;

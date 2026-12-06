@@ -53,7 +53,7 @@ class _OrderInvoiceCardState extends ConsumerState<OrderInvoiceCard>
       customerAddress: customer?.address ?? '',
       consultantName: consultant?.displayName,
       payments: widget.detail.payments,
-      issuedOn: DateTime.now(),
+      issuedOn: ref.read(clockProvider)(),
       prescription: rx,
     );
   }

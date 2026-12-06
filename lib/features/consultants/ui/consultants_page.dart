@@ -21,6 +21,7 @@ class ConsultantsPage extends StatelessWidget {
     detailOptions: [for (final v in ConsultantRole.values) v.label],
     detailOf: (c) => c.role.label,
     subtitleOf: (c) => '${c.phone1} · ${c.role.label}',
+    watchOrderCounts: (ref) => ref.watch(consultantOrderCountsProvider),
     wide: (query, onQuery, filter, onFilter) => WidePeopleView<Consultant>(
       title: 'Consultants',
       noun: 'consultant',

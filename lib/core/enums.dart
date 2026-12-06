@@ -71,8 +71,4 @@ enum OrderStatus {
 
   /// The statuses that no longer block archiving of a customer or consultant.
   static const closed = [delivered, cancelled];
-
-  /// Delivered and Cancelled orders no longer block archiving of their
-  /// customer or consultant.
-  bool get isClosed => this == delivered || this == cancelled;
 }

@@ -84,12 +84,15 @@ class _CustomerFormState extends ConsumerState<CustomerForm> with BusyRunner {
     controller: _person,
     busy: busy,
     onSave: _save,
-    extra: ChoiceField<AgeGroup>(
+    noun: 'customer',
+    detail: _ageGroup?.label,
+    extra: ChoiceTile<AgeGroup>(
+      icon: Icons.cake_outlined,
       label: 'Age group',
       values: AgeGroup.values,
       labelOf: (a) => a.label,
       value: _ageGroup,
-      onChanged: (v) => _ageGroup = v,
+      onChanged: (v) => setState(() => _ageGroup = v),
     ),
   );
 }

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart' show ByteData, rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -10,6 +11,11 @@ import '../domain/prescription.dart';
 
 /// Loads a bundled font file. Tests swap in one that reads from disk.
 typedef AssetLoader = Future<ByteData> Function(String asset);
+
+Future<Uint8List> _buildInIsolate((InvoiceData, Uint8List, Uint8List) job) =>
+    PdfInvoiceRenderer(
+      loadAsset: (_) => throw UnsupportedError('fonts arrive as bytes'),
+    )._build(job.$1, job.$2, job.$3);
 
 /// An A4 invoice, in black and greys so it prints well on any printer. It
 /// uses the bundled Inter, since the standard PDF fonts have no rupee sign.
@@ -24,10 +30,26 @@ class PdfInvoiceRenderer implements InvoiceRenderer {
   static const _line = PdfColors.grey400;
   static const _wash = PdfColor.fromInt(0xFFF2F2F2);
 
+  /// Fonts are read here (assets need the UI isolate) and the layout, which
+  /// is the slow part of a long invoice, runs on a background isolate so the
+  /// app keeps drawing frames.
   @override
   Future<Uint8List> render(InvoiceData d) async {
-    final regular = pw.Font.ttf(await _load('assets/fonts/Inter-Regular.ttf'));
-    final bold = pw.Font.ttf(await _load('assets/fonts/Inter-Bold.ttf'));
+    final regular = _bytes(await _load('assets/fonts/Inter-Regular.ttf'));
+    final bold = _bytes(await _load('assets/fonts/Inter-Bold.ttf'));
+    return compute(_buildInIsolate, (d, regular, bold));
+  }
+
+  static Uint8List _bytes(ByteData d) =>
+      d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes);
+
+  Future<Uint8List> _build(
+    InvoiceData d,
+    Uint8List regularBytes,
+    Uint8List boldBytes,
+  ) async {
+    final regular = pw.Font.ttf(ByteData.sublistView(regularBytes));
+    final bold = pw.Font.ttf(ByteData.sublistView(boldBytes));
     final doc = pw.Document(
       title: '${d.order.code} invoice',
       author: d.shop.displayName,
@@ -90,7 +112,7 @@ class PdfInvoiceRenderer implements InvoiceRenderer {
             children: [
               pw.Text(
                 shop.displayName,
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   fontSize: 20,
                   fontWeight: pw.FontWeight.bold,
                   color: _ink,
@@ -109,7 +131,7 @@ class PdfInvoiceRenderer implements InvoiceRenderer {
           children: [
             pw.Text(
               'INVOICE',
-              style: pw.TextStyle(
+              style: const pw.TextStyle(
                 fontSize: 22,
                 fontWeight: pw.FontWeight.bold,
                 letterSpacing: 2,
@@ -119,7 +141,7 @@ class PdfInvoiceRenderer implements InvoiceRenderer {
             pw.SizedBox(height: 4),
             pw.Text(
               d.order.code,
-              style: pw.TextStyle(
+              style: const pw.TextStyle(
                 fontSize: 12,
                 fontWeight: pw.FontWeight.bold,
                 color: _ink,
@@ -134,7 +156,7 @@ class PdfInvoiceRenderer implements InvoiceRenderer {
 
   pw.Widget _label(String text) => pw.Text(
     text.toUpperCase(),
-    style: pw.TextStyle(
+    style: const pw.TextStyle(
       fontSize: 8,
       letterSpacing: 1.2,
       fontWeight: pw.FontWeight.bold,
@@ -169,7 +191,7 @@ class PdfInvoiceRenderer implements InvoiceRenderer {
               pw.SizedBox(height: 5),
               pw.Text(
                 d.customerName,
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   fontSize: 13,
                   fontWeight: pw.FontWeight.bold,
                   color: _ink,
@@ -309,16 +331,16 @@ class PdfInvoiceRenderer implements InvoiceRenderer {
           for (final p in d.payments)
             [formatDate(p.paidAt), p.method.label, formatInr(p.amount)],
         ],
-        headerStyle: pw.TextStyle(
+        headerStyle: const pw.TextStyle(
           fontSize: 8.5,
           fontWeight: pw.FontWeight.bold,
           color: _muted,
         ),
         cellStyle: const pw.TextStyle(fontSize: 10, color: _ink),
         headerDecoration: const pw.BoxDecoration(color: _wash),
-        border: pw.TableBorder(
-          horizontalInside: const pw.BorderSide(color: _line, width: 0.5),
-          bottom: const pw.BorderSide(color: _line, width: 0.5),
+        border: const pw.TableBorder(
+          horizontalInside: pw.BorderSide(color: _line, width: 0.5),
+          bottom: pw.BorderSide(color: _line, width: 0.5),
         ),
         cellAlignments: const {
           0: pw.Alignment.centerLeft,
@@ -454,7 +476,7 @@ class PdfInvoiceRenderer implements InvoiceRenderer {
         children: [
           pw.Text(
             title,
-            style: pw.TextStyle(
+            style: const pw.TextStyle(
               fontSize: 10.5,
               fontWeight: pw.FontWeight.bold,
               color: _ink,

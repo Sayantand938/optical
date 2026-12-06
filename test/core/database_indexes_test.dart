@@ -22,7 +22,9 @@ void main() {
         containsAll([
           'idx_orders_customer_id',
           'idx_orders_consultant_id',
-          'idx_payments_order_id',
+          'idx_payments_order_live',
+          'idx_orders_live_number',
+          'idx_orders_status_promised',
         ]),
       );
 
@@ -33,7 +35,7 @@ void main() {
 
       expect(
         await plan('SELECT SUM(amount) FROM payments WHERE order_id = \'x\''),
-        contains('idx_payments_order_id'),
+        contains('idx_payments_order_live'),
       );
       expect(
         await plan('SELECT 1 FROM orders WHERE customer_id = \'x\''),
@@ -41,4 +43,14 @@ void main() {
       );
     },
   );
+
+  test('a backup needs every table except those created on open', () {
+    final db = inMemoryDb();
+    addTearDown(db.close);
+    expect(
+      db.requiredTableNames,
+      containsAll(['users', 'customers', 'consultants', 'orders', 'payments']),
+    );
+    expect(db.requiredTableNames, isNot(contains('prescriptions')));
+  });
 }

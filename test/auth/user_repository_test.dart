@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:optical/core/database/database.dart';
 import 'package:optical/core/core.dart';
+import 'package:optical/core/database/database.dart';
 import 'package:optical/features/auth/data/drift_user_repository.dart';
 import 'package:optical/features/auth/data/password_hasher.dart';
 

@@ -162,23 +162,23 @@ class _Entry extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: EdgeInsets.zero,
               child: Pressable(
                 radius: Radii.medium,
                 semanticLabel: '${o.code}, ${o.status.label}, ${pay.headline}',
                 onTap: () => context.push('/orders/${o.id}'),
-                // Flat: a hairline border, no shadow.
+                // No card: just a line of text, a hairline between orders.
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
+                    horizontal: 4,
                     vertical: 14,
                   ),
-                  decoration: ShapeDecoration(
-                    color: scheme.surfaceContainerLowest,
-                    shape: squircle(
-                      Radii.medium,
-                      side: BorderSide(color: scheme.outlineVariant),
-                    ),
+                  decoration: BoxDecoration(
+                    border: last
+                        ? null
+                        : Border(
+                            bottom: BorderSide(color: scheme.outlineVariant),
+                          ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -189,22 +189,24 @@ class _Entry extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: 3,
                           children: [
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(text: o.code),
-                                  TextSpan(
-                                    text: '   ${o.status.label}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: tone.fg,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                            Wrap(
+                              spacing: 10,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  o.code,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontFeatures: tabularFigures,
                                   ),
-                                ],
-                              ),
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontFeatures: tabularFigures,
-                              ),
+                                ),
+                                Text(
+                                  o.status.label,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: tone.fg,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
                             ),
                             Text.rich(
                               TextSpan(

@@ -72,11 +72,17 @@ class OrderDetailPage extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
                   children: [
                     FadeSlideIn(child: _Hero(detail: d)),
-                    const SizedBox(height: 14),
-                    FadeSlideIn(index: 1, child: _StatusActions(detail: d)),
-                    const SizedBox(height: 14),
-                    FadeSlideIn(index: 2, child: _Details(detail: d)),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
+                    FadeSlideIn(
+                      index: 1,
+                      child: _FactTiles(detail: d, fill: false),
+                    ),
+                    const SizedBox(height: 12),
+                    FadeSlideIn(
+                      index: 2,
+                      child: _ProgressCard(detail: d, narrow: true),
+                    ),
+                    const SizedBox(height: 12),
                     FadeSlideIn(index: 3, child: _Payments(detail: d)),
                   ],
                 ),
@@ -110,8 +116,8 @@ class _Hero extends ConsumerWidget {
   const _Hero({required this.detail, this.wide = false});
   final OrderDetail detail;
 
-  /// Wide page: the page header already shows the code and status, and the
-  /// progress has its own tile, so the hero keeps just customer and money.
+  /// Wide page: the page header already shows the code and status, so the
+  /// hero keeps just customer and money. The progress has its own tile.
   final bool wide;
 
   @override
@@ -228,15 +234,6 @@ class _Hero extends ConsumerWidget {
               ),
             ],
           ),
-          if (!wide)
-            Container(
-              padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
-              decoration: ShapeDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                shape: squircle(Radii.large),
-              ),
-              child: StatusTrack(status: o.status, onDark: true),
-            ),
         ],
       ),
     );
@@ -278,64 +275,6 @@ class _Fig extends StatelessWidget {
   }
 }
 
-class _Details extends ConsumerWidget {
-  const _Details({required this.detail});
-  final OrderDetail detail;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final o = detail.order;
-    final consultant = o.consultantId == null
-        ? null
-        : ref.watch(consultantByIdProvider(o.consultantId!)).value;
-    final canAdjustDelivered = ref
-        .watch(permissionsProvider)
-        .canAdjustDeliveredAt;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: cardDecoration(context),
-      child: Column(
-        children: [
-          _Line(
-            icon: Icons.medical_services_outlined,
-            label: 'Consultant',
-            value: o.consultantId == null
-                ? 'None'
-                : consultant == null
-                ? '…'
-                : consultant.displayName,
-          ),
-          _Line(
-            icon: Icons.event_outlined,
-            label: 'Order date',
-            value: formatDate(o.orderDate),
-          ),
-          _Line(
-            icon: Icons.event_available_outlined,
-            label: 'Promised date',
-            value: o.promisedDate == null
-                ? 'Not set'
-                : formatDate(o.promisedDate!),
-          ),
-          if (o.deliveredAt != null)
-            _Line(
-              icon: Icons.check_circle_outline_rounded,
-              label: 'Delivered',
-              value: formatDate(o.deliveredAt!),
-              trailing: canAdjustDelivered
-                  ? IconButton(
-                      tooltip: 'Adjust delivery date',
-                      icon: const Icon(Icons.edit_calendar_outlined),
-                      onPressed: () => _adjustDelivered(context, ref, o),
-                    )
-                  : null,
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 Future<void> _adjustDelivered(
   BuildContext context,
   WidgetRef ref,
@@ -355,51 +294,9 @@ Future<void> _adjustDelivered(
   });
 }
 
-class _Line extends StatelessWidget {
-  const _Line({
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.trailing,
-  });
-  final IconData icon;
-  final String label;
-  final String value;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: muted),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 108,
-            child: Text(label, style: TextStyle(color: muted)),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
-    );
-  }
-}
-
 class _StatusActions extends ConsumerWidget {
-  const _StatusActions({required this.detail, this.compact = false});
+  const _StatusActions({required this.detail});
   final OrderDetail detail;
-
-  /// Three icon buttons (back, forward, cancel) for a slim row.
-  final bool compact;
 
   Future<void> _move(
     BuildContext context,
@@ -450,60 +347,31 @@ class _StatusActions extends ConsumerWidget {
       role,
     );
     if (!canNext && !canBack && !canCancel) return const SizedBox.shrink();
-    if (compact) {
-      final error = Theme.of(context).colorScheme.error;
-      // Always the same three buttons in the same places; the ones that do
-      // not apply are dimmed instead of removed.
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          IconButton.outlined(
-            tooltip: canBack ? 'Back to ${prev.label}' : null,
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: canBack ? () => _move(context, ref, prev) : null,
-          ),
-          IconButton.filled(
-            tooltip: canNext ? 'Move to ${next.label}' : null,
-            icon: const Icon(Icons.arrow_forward_rounded),
-            onPressed: canNext ? () => _move(context, ref, next) : null,
-          ),
-          IconButton.outlined(
-            tooltip: canCancel ? 'Cancel order' : null,
-            style: IconButton.styleFrom(foregroundColor: error),
-            icon: const Icon(Icons.close_rounded),
-            onPressed: canCancel
-                ? () => _move(context, ref, OrderStatus.cancelled)
-                : null,
-          ),
-        ],
-      );
-    }
-    return Wrap(
+    final error = Theme.of(context).colorScheme.error;
+    // Always the same three buttons in the same places; the ones that do
+    // not apply are dimmed instead of removed.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       spacing: 8,
-      runSpacing: 8,
       children: [
-        if (canNext)
-          FilledButton.icon(
-            icon: const Icon(Icons.arrow_forward),
-            label: Text('Move to ${next.label}'),
-            onPressed: () => _move(context, ref, next),
-          ),
-        if (canBack)
-          OutlinedButton.icon(
-            icon: const Icon(Icons.arrow_back),
-            label: Text('Back to ${prev.label}'),
-            onPressed: () => _move(context, ref, prev),
-          ),
-        if (canCancel)
-          TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            icon: const Icon(Icons.block),
-            label: const Text('Cancel order'),
-            onPressed: () => _move(context, ref, OrderStatus.cancelled),
-          ),
+        IconButton.outlined(
+          tooltip: canBack ? 'Back to ${prev.label}' : null,
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: canBack ? () => _move(context, ref, prev) : null,
+        ),
+        IconButton.filled(
+          tooltip: canNext ? 'Move to ${next.label}' : null,
+          icon: const Icon(Icons.arrow_forward_rounded),
+          onPressed: canNext ? () => _move(context, ref, next) : null,
+        ),
+        IconButton.outlined(
+          tooltip: canCancel ? 'Cancel order' : null,
+          style: IconButton.styleFrom(foregroundColor: error),
+          icon: const Icon(Icons.close_rounded),
+          onPressed: canCancel
+              ? () => _move(context, ref, OrderStatus.cancelled)
+              : null,
+        ),
       ],
     );
   }
@@ -798,10 +666,14 @@ class _WideDetail extends ConsumerWidget {
   }
 }
 
-/// Consultant and dates as tiles, two to a row, filling the height given.
+/// Consultant and dates as tiles, two to a row.
 class _FactTiles extends ConsumerWidget {
-  const _FactTiles({required this.detail});
+  const _FactTiles({required this.detail, this.fill = true});
   final OrderDetail detail;
+
+  /// Rows share the height given (wide page). Off, they are as tall as
+  /// their content (phone).
+  final bool fill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -867,53 +739,71 @@ class _FactTiles extends ConsumerWidget {
     final rows = <Widget>[];
     for (var i = 0; i < tiles.length; i += 2) {
       final pair = tiles.sublist(i, (i + 2).clamp(0, tiles.length));
-      rows.add(
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              for (var j = 0; j < pair.length; j++)
-                Expanded(
-                  flex: pair.length == 2
-                      ? ((i ~/ 2).isEven ? [3, 2][j] : [2, 3][j])
-                      : 1,
-                  child: pair[j],
-                ),
-            ],
-          ),
-        ),
+      final row = Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          for (var j = 0; j < pair.length; j++)
+            Expanded(
+              flex: fill && pair.length == 2
+                  ? ((i ~/ 2).isEven ? [3, 2][j] : [2, 3][j])
+                  : 1,
+              child: pair[j],
+            ),
+        ],
       );
+      rows.add(fill ? Expanded(child: row) : IntrinsicHeight(child: row));
     }
     return Column(spacing: 12, children: rows);
   }
 }
 
-/// Where the order stands, as one slim row: the checklist, then the buttons.
+/// Where the order stands: the tick list and the three buttons. One slim row
+/// when there is room; on a phone the list is two to a row with the buttons
+/// underneath.
 class _ProgressCard extends StatelessWidget {
-  const _ProgressCard({required this.detail});
+  const _ProgressCard({required this.detail, this.narrow = false});
   final OrderDetail detail;
+  final bool narrow;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-    decoration: cardDecoration(context),
-    child: Row(
-      spacing: 32,
-      children: [
-        Expanded(child: _StatusChecklist(status: detail.order.status)),
-        _StatusActions(detail: detail, compact: true),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final status = detail.order.status;
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: narrow ? 18 : 24, vertical: 16),
+      decoration: cardDecoration(context),
+      child: narrow
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
+              children: [
+                _StatusChecklist(status: status, columns: 2),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: _StatusActions(detail: detail),
+                ),
+              ],
+            )
+          : Row(
+              spacing: 32,
+              children: [
+                Expanded(child: _StatusChecklist(status: status)),
+                _StatusActions(detail: detail),
+              ],
+            ),
+    );
+  }
 }
 
 /// The steps of an order as a to-do list: ticked when done, ringed when
 /// current, empty when still to come. A cancelled order has none ticked.
 class _StatusChecklist extends StatelessWidget {
-  const _StatusChecklist({required this.status});
+  const _StatusChecklist({required this.status, this.columns = 4});
   final OrderStatus status;
+
+  /// Steps per row.
+  final int columns;
 
   @override
   Widget build(BuildContext context) {
@@ -924,36 +814,43 @@ class _StatusChecklist extends StatelessWidget {
     final current = chain.indexOf(status);
     // Delivered is the last step: once reached, everything is done.
     final finished = status == OrderStatus.delivered;
-    return Row(
+    Widget step(int i) => Row(
+      spacing: 10,
       children: [
-        for (var i = 0; i < chain.length; i++)
-          Expanded(
-            child: Row(
-              spacing: 10,
-              children: [
-                _StepMark(
-                  done: !cancelled && (i < current || finished),
-                  current: !cancelled && i == current && !finished,
-                ),
-                Flexible(
-                  child: Text(
-                    chain[i].label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: !cancelled && i == current
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      color: cancelled
-                          ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
-                          : i <= current
-                          ? scheme.onSurface
-                          : scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
+        _StepMark(
+          done: !cancelled && (i < current || finished),
+          current: !cancelled && i == current && !finished,
+        ),
+        Flexible(
+          child: Text(
+            chain[i].label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: !cancelled && i == current
+                  ? FontWeight.w700
+                  : FontWeight.w500,
+              color: cancelled
+                  ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
+                  : i <= current
+                  ? scheme.onSurface
+                  : scheme.onSurfaceVariant,
             ),
+          ),
+        ),
+      ],
+    );
+    return Column(
+      spacing: 12,
+      children: [
+        for (var r = 0; r < chain.length; r += columns)
+          Row(
+            children: [
+              for (var i = r; i < r + columns; i++)
+                Expanded(
+                  child: i < chain.length ? step(i) : const SizedBox.shrink(),
+                ),
+            ],
           ),
       ],
     );

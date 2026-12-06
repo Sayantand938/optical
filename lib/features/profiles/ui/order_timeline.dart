@@ -127,11 +127,85 @@ class _Entry extends StatelessWidget {
       color: scheme.onSurfaceVariant,
       fontFeatures: tabularFigures,
     );
-    final balanceColor = cancelled
+    final wide = isWideLayout(context);
+    final settled = !cancelled && !pay.owing;
+    final amount = cancelled || settled ? o.totalAmount : item.balance;
+    final amountColor = cancelled
         ? scheme.onSurfaceVariant
         : pay.owing
         ? scheme.error
         : context.oc.ready.fg;
+
+    // Who, when and what was promised.
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              o.code,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontFeatures: tabularFigures,
+              ),
+            ),
+            StatusChip(o.status),
+          ],
+        ),
+        Wrap(
+          spacing: 18,
+          runSpacing: 6,
+          children: [
+            _Meta(Icons.event_outlined, formatDate(o.orderDate)),
+            if (counterpart != null)
+              _Meta(Icons.person_outline_rounded, counterpart!),
+            if (!cancelled)
+              _Meta(
+                Icons.event_available_outlined,
+                due.sub == null
+                    ? 'Promised ${due.main}'
+                    : 'Promised ${due.main} · ${due.sub}',
+                color: due.late ? scheme.error : null,
+              ),
+          ],
+        ),
+      ],
+    );
+
+    // Money: the amount that matters, and how much of the total is paid.
+    final money = Column(
+      crossAxisAlignment: wide
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        Text(
+          cancelled
+              ? 'Order total (cancelled)'
+              : settled
+              ? 'Paid in full'
+              : 'Balance due',
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+        Text(
+          formatInr(amount),
+          style: theme.textTheme.headlineSmall?.copyWith(
+            color: amountColor,
+            fontWeight: FontWeight.w700,
+            fontFeatures: tabularFigures,
+            decoration: cancelled ? TextDecoration.lineThrough : null,
+          ),
+        ),
+        PaidBar(fraction: pay.fraction, height: 6),
+        // "₹5,000 of ₹12,345 paid"; nothing to add once it is settled.
+        if (pay.owing) Text(pay.detail, style: muted),
+      ],
+    );
 
     return IntrinsicHeight(
       child: Row(
@@ -167,75 +241,29 @@ class _Entry extends StatelessWidget {
                 semanticLabel: '${o.code}, ${o.status.label}, ${pay.headline}',
                 onTap: () => context.push('/orders/${o.id}'),
                 child: Container(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                  padding: const EdgeInsets.all(18),
                   decoration: cardDecoration(
                     context,
                     color: scheme.surfaceContainerLowest,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 8,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 10,
-                        children: [
-                          // Wraps the chip under the code on a narrow phone.
-                          Expanded(
-                            child: Wrap(
-                              spacing: 10,
-                              runSpacing: 6,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(
-                                  o.code,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontFeatures: tabularFigures,
-                                  ),
-                                ),
-                                StatusChip(o.status),
-                              ],
-                            ),
-                          ),
-                          Text(formatDate(o.orderDate), style: muted),
-                        ],
-                      ),
-                      Wrap(
-                        spacing: 14,
-                        runSpacing: 2,
-                        children: [
-                          if (counterpart != null)
-                            Text(counterpart!, style: muted),
-                          if (!cancelled)
-                            Text('Promised ${due.main}', style: muted),
-                          if (due.sub != null)
-                            Text(
-                              due.sub!,
-                              style: muted?.copyWith(
-                                color: due.late ? scheme.error : null,
-                              ),
-                            ),
-                        ],
-                      ),
-                      Wrap(
-                        spacing: 18,
-                        runSpacing: 2,
-                        children: [
-                          _Amount('Total', formatInr(o.totalAmount)),
-                          _Amount('Paid', formatInr(item.paid)),
-                          _Amount(
-                            'Balance',
-                            cancelled
-                                ? '—'
-                                : pay.owing
-                                ? formatInr(item.balance)
-                                : 'Settled',
-                            color: balanceColor,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                  child: wide
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          spacing: 24,
+                          children: [
+                            Expanded(child: info),
+                            SizedBox(width: 230, child: money),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 14,
+                          children: [
+                            info,
+                            Divider(height: 1, color: scheme.outlineVariant),
+                            money,
+                          ],
+                        ),
                 ),
               ),
             ),
@@ -246,29 +274,32 @@ class _Entry extends StatelessWidget {
   }
 }
 
-class _Amount extends StatelessWidget {
-  const _Amount(this.label, this.value, {this.color});
-  final String label;
-  final String value;
+/// A small icon and a line of text.
+class _Meta extends StatelessWidget {
+  const _Meta(this.icon, this.text, {this.color});
+  final IconData icon;
+  final String text;
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: '$label  ',
-            style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+    final tint = color ?? theme.colorScheme.onSurfaceVariant;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Icon(icon, size: 16, color: tint),
+        Flexible(
+          child: Text(
+            text,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: tint,
+              fontFeatures: tabularFigures,
+            ),
           ),
-          TextSpan(
-            text: value,
-            style: TextStyle(color: color, fontWeight: FontWeight.w700),
-          ),
-        ],
-      ),
-      style: theme.textTheme.bodySmall?.copyWith(fontFeatures: tabularFigures),
+        ),
+      ],
     );
   }
 }

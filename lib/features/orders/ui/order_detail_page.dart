@@ -10,8 +10,10 @@ import '../../customers/customers.dart';
 import '../domain/order.dart';
 import '../domain/order_labels.dart';
 import '../domain/order_rules.dart';
+import 'invoice_section.dart';
 import 'order_dialogs.dart';
 import 'order_providers.dart';
+import 'prescription_summary.dart';
 import 'status_chip.dart';
 import 'status_visuals.dart';
 
@@ -83,7 +85,14 @@ class OrderDetailPage extends ConsumerWidget {
                       child: _ProgressCard(detail: d, narrow: true),
                     ),
                     const SizedBox(height: 12),
-                    FadeSlideIn(index: 3, child: _Payments(detail: d)),
+                    FadeSlideIn(
+                      index: 3,
+                      child: OrderPrescriptionCard(order: d.order),
+                    ),
+                    const SizedBox(height: 12),
+                    FadeSlideIn(index: 4, child: _Payments(detail: d)),
+                    const SizedBox(height: 12),
+                    FadeSlideIn(index: 5, child: OrderInvoiceCard(detail: d)),
                   ],
                 ),
               ),
@@ -649,7 +658,12 @@ class _WideDetail extends ConsumerWidget {
                   ),
                 ),
                 FadeSlideIn(index: 2, child: _ProgressCard(detail: detail)),
-                FadeSlideIn(index: 3, child: _Payments(detail: detail)),
+                FadeSlideIn(
+                  index: 3,
+                  child: OrderPrescriptionCard(order: detail.order),
+                ),
+                FadeSlideIn(index: 4, child: _Payments(detail: detail)),
+                FadeSlideIn(index: 5, child: OrderInvoiceCard(detail: detail)),
               ],
             ),
           ],

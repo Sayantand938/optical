@@ -163,6 +163,40 @@ class _Orders extends Fake implements OrderRepository {
       Stream.value(details[orderId]);
 }
 
+/// Order o1 has a full prescription (every row and long text); the rest none.
+final _fullRx = Prescription(
+  date: DateTime(2026, 11, 20),
+  right: const EyePrescription(
+    sph: -1225,
+    cyl: -575,
+    axis: 180,
+    va: '6/60',
+    nearVa: 'N36',
+    addition: 350,
+    clSph: -1225,
+    clCyl: -575,
+    clAxis: 180,
+    clVa: '6/60',
+  ),
+  left: const EyePrescription(sph: 125, cyl: -50, axis: 90, va: '6/6'),
+  pdRight: 315,
+  pdLeft: 320,
+  medicine:
+      'Lubricant eye drops, 1 drop 4 times a day for two weeks, then review '
+      'with the optometrist before continuing any longer',
+  notes: 'Prefers a lighter frame; sensitive to glare when driving at night.',
+);
+
+class _Prescriptions extends Fake implements PrescriptionRepository {
+  @override
+  Stream<Prescription?> watchForOrder(String orderId) =>
+      Stream.value(orderId == 'o1' ? _fullRx : null);
+
+  @override
+  Future<Prescription?> getForOrder(String orderId) async =>
+      orderId == 'o1' ? _fullRx : null;
+}
+
 const _sizes = {
   'phone': Size(390, 844),
   'tablet': Size(760, 900),
@@ -201,6 +235,7 @@ void main() {
           consultantRepositoryProvider.overrideWithValue(_Consultants()),
           userRepositoryProvider.overrideWithValue(_Users()),
           orderRepositoryProvider.overrideWithValue(_Orders()),
+          prescriptionRepositoryProvider.overrideWithValue(_Prescriptions()),
           orderDraftStoreProvider.overrideWithValue(MemoryDraftStore()),
         ],
         child: MaterialApp.router(
@@ -304,7 +339,11 @@ void main() {
           await tester.tap(find.text('Next'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          expect(find.text(title), findsOneWidget);
+          // The summary beside the steps (wide) has a row of the same name.
+          expect(
+            find.text(title),
+            title == 'Prescription' ? findsWidgets : findsOneWidget,
+          );
         }
 
         await tester.tap(find.textContaining('Ravi Kumar').first);
@@ -312,6 +351,9 @@ void main() {
         expect(tester.takeException(), isNull);
         await next('Which consultant?');
         await next('Dates and status');
+        await next('Prescription');
+        // The whole form is on screen without overflowing.
+        expect(find.text('Right eye'), findsOneWidget);
         await next('Total and payment');
         await tester.enterText(
           find.widgetWithText(TextFormField, 'Total amount'),
@@ -327,6 +369,39 @@ void main() {
         expect(find.text('Create order'), findsOneWidget);
       });
 
+      testWidgets('prescription form, $tag', (tester) async {
+        await show(
+          tester,
+          size,
+          const PrescriptionPage(orderId: 'o1'),
+          brightness: brightness,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Right eye'), findsOneWidget);
+        expect(find.text('-12.25'), findsWidgets);
+        expect(find.text('Remove'), findsOneWidget);
+        // Scroll to the bottom: PD, medicine and notes lay out too.
+        await tester.dragUntilVisible(
+          find.text('Prescribe medicine'),
+          find.byType(ListView).first,
+          const Offset(0, -300),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('new prescription form, $tag', (tester) async {
+        await show(
+          tester,
+          size,
+          const PrescriptionPage(orderId: 'o2'),
+          brightness: brightness,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Remove'), findsNothing);
+      });
+
       for (final id in ['o1', 'o2', 'o4', 'o5']) {
         testWidgets('order $id detail, $tag', (tester) async {
           await show(
@@ -337,6 +412,32 @@ void main() {
           );
           expect(tester.takeException(), isNull);
           expect(find.textContaining('ORD-000${id[1]}'), findsWidgets);
+          await tester.dragUntilVisible(
+            find.text('Prescription'),
+            find.byType(ListView).first,
+            const Offset(0, -300),
+          );
+          expect(find.text('Prescription'), findsOneWidget);
+          // Only o1 has one to show; a delivered or cancelled order has no
+          // Add button for it (the owner may still edit a delivered one).
+          expect(
+            find.text('No prescription recorded'),
+            id == 'o1' ? findsNothing : findsOneWidget,
+          );
+          if (id == 'o1') expect(find.text('Right eye'), findsOneWidget);
+          // The invoice card is last: print, and save (desktop) or share.
+          await tester.dragUntilVisible(
+            find.text('Invoice'),
+            find.byType(ListView).first,
+            const Offset(0, -300),
+          );
+          expect(find.text('Print'), findsOneWidget);
+          expect(find.text('Save PDF'), findsOneWidget);
+          // Only an order with a prescription can include it.
+          expect(
+            find.byKey(const ValueKey('invoice-with-prescription')),
+            id == 'o1' ? findsOneWidget : findsNothing,
+          );
         });
       }
     }

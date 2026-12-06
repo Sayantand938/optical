@@ -7,6 +7,7 @@ import 'package:optical/features/auth/data/password_hasher.dart';
 import 'package:optical/features/consultants/data/drift_consultant_repository.dart';
 import 'package:optical/features/customers/data/drift_customer_repository.dart';
 import 'package:optical/features/orders/data/drift_order_repository.dart';
+import 'package:optical/features/orders/data/drift_prescription_repository.dart';
 import 'package:optical/features/orders/orders.dart';
 
 import '../support/test_db.dart';
@@ -52,6 +53,15 @@ void main() {
     final now = DateTime.now();
     expect(all.any((i) => OrderRules.isOverdue(i.order, now)), isTrue);
     expect(all.any((i) => i.balance > 0), isTrue);
+
+    // About half the orders have an eye test.
+    final rx = DriftPrescriptionRepository(db);
+    final withRx = [
+      for (final i in all)
+        if (await rx.getForOrder(i.order.id) != null) i,
+    ];
+    expect(withRx, isNotEmpty);
+    expect(withRx.length, lessThan(all.length));
   });
 
   test('does nothing the second time', () async {

@@ -75,6 +75,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: ':id',
                     builder: (_, s) =>
                         OrderDetailPage(orderId: s.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: 'prescription',
+                        builder: (_, s) =>
+                            PrescriptionPage(orderId: s.pathParameters['id']!),
+                      ),
+                    ],
                   ),
                 ],
               ),

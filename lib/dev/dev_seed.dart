@@ -279,6 +279,8 @@ Future<bool> seedDevDataIfEmpty({
           : date.add(Duration(days: promised)),
       status: OrderStatus.ordered,
       totalAmount: total * rupees,
+      // Every other order has an eye test, so the page has both kinds.
+      prescription: i.isEven ? _samplePrescription(i, date) : null,
       receivedBy: owner.id,
     );
     if (paid > 0) {
@@ -323,4 +325,32 @@ Future<bool> seedDevDataIfEmpty({
     }
   }
   return true;
+}
+
+/// A plausible eye test, varied by [i] so the samples are not all alike. The
+/// near row only appears on every third one (an addition is for reading).
+Prescription _samplePrescription(int i, DateTime date) {
+  int power(int n) => ((n % 17) - 8) * 25;
+  final reading = i % 3 == 0;
+  return Prescription(
+    date: date,
+    right: EyePrescription(
+      sph: power(i * 3),
+      cyl: -25 * (i % 4),
+      axis: 10 + (i * 17) % 170,
+      va: distanceAcuities[i % 4],
+      addition: reading ? 100 + 50 * (i % 4) : null,
+      nearVa: reading ? nearAcuities[i % 3] : null,
+    ),
+    left: EyePrescription(
+      sph: power(i * 3 + 1),
+      cyl: -25 * ((i + 1) % 4),
+      axis: 10 + (i * 29) % 170,
+      va: distanceAcuities[(i + 1) % 4],
+      addition: reading ? 100 + 50 * (i % 4) : null,
+    ),
+    pdRight: 310 + 5 * (i % 3),
+    pdLeft: 315 + 5 * (i % 2),
+    medicine: i % 4 == 0 ? 'Lubricant eye drops, 1 drop 4 times a day' : '',
+  );
 }

@@ -22,6 +22,8 @@ class WizardDraft {
     required this.paid,
     required this.method,
     required this.paymentDate,
+    this.hasPrescription = false,
+    this.prescriptionBrief,
   });
 
   final Customer? customer;
@@ -38,6 +40,11 @@ class WizardDraft {
   final int paid;
   final PaymentMethod method;
   final DateTime paymentDate;
+
+  /// Whether the Prescription step has anything in it, and a one-line look
+  /// at it (the distance spheres) if it has.
+  final bool hasPrescription;
+  final String? prescriptionBrief;
 
   int get balance => total - paid;
 }
@@ -152,7 +159,9 @@ class WizardError extends StatelessWidget {
   }
 }
 
-/// Back and Next (or Create) pinned under the step.
+/// Back and Next (or Create) floating over the bottom of the page. Put it
+/// in a [Stack] over the content and leave [Sizes.floatingBarClearance]
+/// under the content, so the last field can scroll clear of it.
 class WizardBottomBar extends StatelessWidget {
   const WizardBottomBar({
     super.key,
@@ -163,6 +172,8 @@ class WizardBottomBar extends StatelessWidget {
     required this.onNext,
     this.maxWidth = Sizes.contentMax,
     this.sidePadding = 16,
+    this.nextLabel,
+    this.nextIcon,
   });
 
   final bool canGoBack;
@@ -175,45 +186,72 @@ class WizardBottomBar extends StatelessWidget {
   /// Space at each side, to line the buttons up with the content above.
   final double sidePadding;
 
+  /// Replace "Next" / "Create order" (e.g. "Save").
+  final String? nextLabel;
+  final IconData? nextIcon;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    /// A soft shadow so a button reads as floating over whatever scrolls
+    /// beneath it.
+    Widget lifted(Widget button) => DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: squircle(Radii.medium),
+        shadows: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: dark ? 0.5 : 0.22),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
-      child: SafeArea(
-        top: false,
-        child: ContentWidth(
-          maxWidth: maxWidth,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: sidePadding,
-              vertical: 12,
-            ),
-            child: Row(
-              children: [
-                if (canGoBack)
-                  TextButton.icon(
+      child: button,
+    );
+
+    return SafeArea(
+      top: false,
+      child: ContentWidth(
+        maxWidth: maxWidth,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(sidePadding, 12, sidePadding, 14),
+          child: Row(
+            children: [
+              if (canGoBack)
+                lifted(
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                      backgroundColor: scheme.surfaceContainerHighest,
+                      foregroundColor: scheme.onSurface,
+                    ),
                     onPressed: busy ? null : onBack,
                     icon: const Icon(Icons.arrow_back_rounded),
                     label: const Text('Back'),
                   ),
-                const Spacer(),
+                ),
+              const Spacer(),
+              lifted(
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(150, 48),
                   ),
                   onPressed: busy ? null : onNext,
                   icon: Icon(
-                    last ? Icons.check_rounded : Icons.arrow_forward_rounded,
+                    nextIcon ??
+                        (last
+                            ? Icons.check_rounded
+                            : Icons.arrow_forward_rounded),
                   ),
-                  iconAlignment: last ? IconAlignment.start : IconAlignment.end,
-                  label: Text(last ? 'Create order' : 'Next'),
+                  iconAlignment: last || nextIcon != null
+                      ? IconAlignment.start
+                      : IconAlignment.end,
+                  label: Text(nextLabel ?? (last ? 'Create order' : 'Next')),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -486,6 +524,11 @@ class WizardSummaryPanel extends StatelessWidget {
             draft.promisedDate == null ? null : formatDate(draft.promisedDate!),
           ),
           row(Icons.flag_outlined, 'Status', draft.status.label),
+          row(
+            Icons.remove_red_eye_outlined,
+            'Prescription',
+            draft.hasPrescription ? 'Added' : null,
+          ),
           Divider(height: 1, color: oc.onHero.withValues(alpha: 0.2)),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -672,6 +715,17 @@ class WizardReview extends StatelessWidget {
       ),
     ];
 
+    final prescriptionTile = StatCard(
+      label: 'Prescription',
+      icon: Icons.remove_red_eye_outlined,
+      value: _tileText(
+        draft.hasPrescription ? 'Added' : 'None',
+        dim: !draft.hasPrescription,
+        scheme: scheme,
+      ),
+      hint: draft.prescriptionBrief,
+    );
+
     Widget pair(int a, int b, {required bool fill, required bool wideLeft}) {
       final row = Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -686,18 +740,28 @@ class WizardReview extends StatelessWidget {
 
     if (!wide) {
       return ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          24 + Sizes.floatingBarClearance,
+        ),
         children: [
           hero,
           const SizedBox(height: 12),
           pair(0, 1, fill: false, wideLeft: true),
           const SizedBox(height: 12),
           pair(2, 3, fill: false, wideLeft: false),
+          const SizedBox(height: 12),
+          prescriptionTile,
         ],
       );
     }
     return ListView(
-      padding: const EdgeInsets.only(top: 12, bottom: 24),
+      padding: const EdgeInsets.only(
+        top: 12,
+        bottom: 24 + Sizes.floatingBarClearance,
+      ),
       children: [
         IntrinsicHeight(
           child: Row(
@@ -712,6 +776,7 @@ class WizardReview extends StatelessWidget {
                   children: [
                     pair(0, 1, fill: true, wideLeft: true),
                     pair(2, 3, fill: true, wideLeft: false),
+                    Expanded(child: prescriptionTile),
                   ],
                 ),
               ),

@@ -2,7 +2,7 @@
 
 A shop management app for an eyewear shop. The owner and staff use it to record and track customer orders. It is a hobby project, so keep the scope light.
 
-Prescription and items are **deliberately not designed yet**. Each gets its own design round later.
+Items are **deliberately not designed yet** and get their own design round later. Prescription and the invoice are designed (below).
 
 ## Platforms and look
 
@@ -80,7 +80,8 @@ Salutation, full name, phone 1, optional phone 2, optional address and gender.
 - **Total amount:** entered manually until the Items model exists.
 - **Payments ledger:** amount, date, method and received-by.
 - **Balance:** total minus the sum of payments. It is computed and never stored.
-- **Later:** prescription details and items bought.
+- **Prescription:** at most one per order (below).
+- **Later:** items bought.
 
 ### Order rules
 
@@ -130,7 +131,15 @@ Each step has a title, a line of help and a segmented progress bar. On wide wind
 
 **Drafts.** The wizard saves its progress after every change, so leaving it (or closing the app) loses nothing. The draft holds ids and the text as typed, and lives in device storage, not the database. Reopening the wizard puts it back at the same step with a note, "Discard draft" clears it, and creating the order deletes it. An empty form is never kept. There is one draft per device.
 
-Prescription and Items become new wizard steps when designed.
+Prescription is the fourth step (after Dates and status, before Total and payment) and is optional; items will become a step when designed.
+
+### Prescription
+
+One per order, added in the wizard or later from the order page (Add / Edit, while the order may be edited: Delivered is Owner-only, Cancelled is read-only). Fields: a date, then per eye a distance row (SPH, CYL, AXIS, VA), a near row (VA picked; SPH, CYL and AXIS follow from distance + ADD), ADD, and a contact-lens row (SPH, CYL, AXIS, VA); PD for each eye and the total (the total is worked out when both eyes are set); medicine; notes. Values are picked on wheels (sign, whole and quarter-dioptre for powers; 0-180 for axis; a list for acuity; half-millimetre steps for PD), as a bottom sheet on phones and a centred dialog on wider windows, where the arrow keys, Enter and mouse drag also work. A "Same for both eyes" switch makes the left eye copy the right, and each eye has a Clear button. An empty prescription is never saved.
+
+### Invoice
+
+On the order page. It carries the shop details from Settings, the customer, the order's dates and status, the order total, the payments received and the balance (or "Paid in full" / "Order cancelled"), and optionally the prescription. Until items exist it bills the order as one amount. Print opens the system print dialog; Share (Android and iOS) hands the PDF to another app; desktop saves it as a file.
 
 ### Backup
 
@@ -138,7 +147,7 @@ Owner-only. It exports the SQLite file to a chosen location or the share sheet. 
 
 ## Out of scope for v1
 
-PDF invoices and receipts, SMS and WhatsApp notifications, inventory, refunds, cloud sync, and customer-less consultations. The schema stays ready for these.
+Receipts, SMS and WhatsApp notifications, inventory, refunds, cloud sync, and customer-less consultations. The schema stays ready for these.
 
 ## Testing
 
@@ -159,6 +168,7 @@ In debug builds only, the app creates an Owner (`dev` / `dev123`) and a Staff (`
 2. Customers and Consultants screens. *(done)*
 3. Order wizard, order detail, payments and the status flow. *(done)*
 4. Backup and restore. *(done)*
-5. Later: design prescription, then items.
+5. Prescription and the invoice. *(done)*
+6. Later: design items.
 
 The UI redesign (bento layouts, minimal timeline, wizard) is done for the profile pages, the order page and the wizard. The orders list on phones, the customers and consultants lists, Settings and the add / edit person forms are still on the older look.

@@ -74,3 +74,45 @@ class Payments extends Table with SyncColumns {
   TextColumn get method => textEnum<PaymentMethod>()();
   TextColumn get receivedBy => text().references(Users, #id)();
 }
+
+/// One eye test result per order (at most one live row each). Powers are
+/// hundredths of a dioptre (-2.25 D is -225), axes are whole degrees, PD is
+/// tenths of a millimetre, and acuities are text like `6/6`. Near sphere,
+/// cylinder and axis are not stored: they follow from distance + addition.
+///
+/// Created on open with `IF NOT EXISTS` rather than a schema bump; see
+/// `AppDatabase.migration`.
+@DataClassName('PrescriptionRow')
+class Prescriptions extends Table with SyncColumns {
+  TextColumn get orderId => text().references(Orders, #id)();
+  DateTimeColumn get prescribedOn => dateTime()();
+
+  IntColumn get rightSph => integer().nullable()();
+  IntColumn get rightCyl => integer().nullable()();
+  IntColumn get rightAxis => integer().nullable()();
+  TextColumn get rightVa => text().nullable()();
+  TextColumn get rightNearVa => text().nullable()();
+  IntColumn get rightAddition => integer().nullable()();
+  IntColumn get rightClSph => integer().nullable()();
+  IntColumn get rightClCyl => integer().nullable()();
+  IntColumn get rightClAxis => integer().nullable()();
+  TextColumn get rightClVa => text().nullable()();
+
+  IntColumn get leftSph => integer().nullable()();
+  IntColumn get leftCyl => integer().nullable()();
+  IntColumn get leftAxis => integer().nullable()();
+  TextColumn get leftVa => text().nullable()();
+  TextColumn get leftNearVa => text().nullable()();
+  IntColumn get leftAddition => integer().nullable()();
+  IntColumn get leftClSph => integer().nullable()();
+  IntColumn get leftClCyl => integer().nullable()();
+  IntColumn get leftClAxis => integer().nullable()();
+  TextColumn get leftClVa => text().nullable()();
+
+  IntColumn get pdRight => integer().nullable()();
+  IntColumn get pdLeft => integer().nullable()();
+  IntColumn get pdTotal => integer().nullable()();
+
+  TextColumn get medicine => text().nullable()();
+  TextColumn get notes => text().nullable()();
+}

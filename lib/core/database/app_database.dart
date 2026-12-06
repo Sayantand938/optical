@@ -7,7 +7,9 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Users, Customers, Consultants, Orders, Payments])
+@DriftDatabase(
+  tables: [Users, Customers, Consultants, Orders, Payments, Prescriptions],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(
@@ -36,12 +38,19 @@ class AppDatabase extends _$AppDatabase {
         'ON orders (consultant_id)',
     'CREATE INDEX IF NOT EXISTS idx_payments_order_id '
         'ON payments (order_id)',
+    'CREATE INDEX IF NOT EXISTS idx_prescriptions_order_id '
+        'ON prescriptions (order_id)',
   ];
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      // Prescriptions arrived after the first release. Like the indexes, the
+      // table is created here (drift writes `IF NOT EXISTS`) instead of by a
+      // schema bump, so backups made before it stay restorable and a restored
+      // one just gets an empty table.
+      await createMigrator().createTable(prescriptions);
       for (final statement in _indexes) {
         await customStatement(statement);
       }

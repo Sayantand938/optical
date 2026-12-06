@@ -1,4 +1,5 @@
 import '../../../core/core.dart';
+import 'prescription.dart';
 
 /// An unfinished new order: what the wizard had collected when it was left.
 /// Holds ids and the text as typed, not records, so it stays valid if a
@@ -16,6 +17,7 @@ class OrderDraft {
     this.orderNumber = '',
     required this.method,
     required this.paymentDate,
+    this.prescription,
   });
 
   final int step;
@@ -34,13 +36,17 @@ class OrderDraft {
   final PaymentMethod method;
   final DateTime paymentDate;
 
+  /// The eye test as filled in so far; null if the step was never touched.
+  final Prescription? prescription;
+
   /// Nothing worth keeping: no one picked, nothing typed.
   bool get isEmpty =>
       customerId == null &&
       consultantId == null &&
       promisedDate == null &&
       total.trim().isEmpty &&
-      payment.trim().isEmpty;
+      payment.trim().isEmpty &&
+      (prescription == null || prescription!.isEmpty);
 
   Map<String, Object?> toJson() => {
     'step': step,
@@ -54,6 +60,8 @@ class OrderDraft {
     'orderNumber': orderNumber,
     'method': method.name,
     'paymentDate': _day(paymentDate),
+    if (prescription != null && !prescription!.isEmpty)
+      'prescription': prescription!.toJson(),
   };
 
   /// Null if [json] is not a draft this version understands.
@@ -74,6 +82,12 @@ class OrderDraft {
         orderNumber: json['orderNumber'] as String? ?? '',
         method: PaymentMethod.values.byName(json['method'] as String),
         paymentDate: DateTime.parse(json['paymentDate'] as String),
+        // Absent in drafts saved before prescriptions existed.
+        prescription: json['prescription'] == null
+            ? null
+            : Prescription.fromJson(
+                (json['prescription'] as Map).cast<String, Object?>(),
+              ),
       );
     } catch (_) {
       return null;

@@ -19,6 +19,7 @@ class EntityPicker<T> extends StatefulWidget {
     required this.searchHint,
     required this.addLabel,
     required this.emptyMessage,
+    this.bottomInset = 0,
   });
 
   final Stream<List<T>> Function(String query) search;
@@ -32,6 +33,9 @@ class EntityPicker<T> extends StatefulWidget {
   final String searchHint;
   final String addLabel;
   final String emptyMessage;
+
+  /// Extra space under the lists, for a floating bar over them.
+  final double bottomInset;
 
   @override
   State<EntityPicker<T>> createState() => _EntityPickerState<T>();
@@ -49,7 +53,7 @@ class _EntityPickerState<T> extends State<EntityPicker<T>> {
     if (selected != null) {
       // The chosen one, big, with a way to pick again.
       return ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + widget.bottomInset),
         children: [
           Container(
             padding: const EdgeInsets.all(18),
@@ -110,7 +114,12 @@ class _EntityPickerState<T> extends State<EntityPicker<T>> {
                 return const Center(child: CircularProgressIndicator());
               }
               return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  0,
+                  16,
+                  16 + widget.bottomInset,
+                ),
                 children: [
                   _AddRow(
                     label: widget.addLabel,

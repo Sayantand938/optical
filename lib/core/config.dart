@@ -109,6 +109,10 @@ abstract final class Sizes {
   static const toolbarButton = 48.0;
   static const snackBarWidth = 480.0;
 
+  /// Space a page leaves under its content for a floating button bar (the
+  /// order wizard, the prescription page), so the last field can scroll clear.
+  static const floatingBarClearance = 96.0;
+
   /// Space left under scrolling lists so the last row clears the floating
   /// action button and, on phones, the floating tab bar.
   static const listInsetPhone = 170.0;

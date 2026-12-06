@@ -11,7 +11,9 @@ import '../../consultants/consultants.dart';
 import '../../customers/customers.dart';
 import '../domain/order.dart';
 import '../domain/order_draft.dart';
+import '../domain/prescription.dart';
 import 'order_wizard_widgets.dart';
+import 'prescription_form.dart';
 import 'status_visuals.dart';
 
 class _Step {
@@ -24,6 +26,7 @@ const _steps = [
   _Step('Who is it for?', 'Pick a customer, or add a new one.'),
   _Step('Which consultant?', 'Optional. Skip it if it does not matter.'),
   _Step('Dates and status', 'When it was placed, and where it stands today.'),
+  _Step('Prescription', 'Optional. Skip it if there is no eye test to record.'),
   _Step(
     'Total and payment',
     'What the order costs and what was paid up front.',
@@ -76,6 +79,12 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
   String? _promisedError;
   String? _numberError;
 
+  /// The eye test. Blank means none: it is only saved with something in it.
+  Prescription _rx = Prescription.blank(dateOnly(DateTime.now()));
+
+  /// Bumped to rebuild the prescription form's text boxes after a reset.
+  int _rxEpoch = 0;
+
   /// What a blank order id becomes: shown as the field's hint.
   int _nextNumber = 1;
 
@@ -110,6 +119,7 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
     orderNumber: _number.text,
     method: _method,
     paymentDate: _paymentDate,
+    prescription: _rx,
   );
 
   /// Writes the form to the draft store after every change, so leaving the
@@ -155,6 +165,8 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
         if (draft.orderNumber.isNotEmpty) _number.text = draft.orderNumber;
         _method = draft.method;
         _paymentDate = draft.paymentDate;
+        _rx = draft.prescription ?? _rx;
+        _rxEpoch++;
         // Later steps need a customer; start over from the first without one.
         _step = customer == null ? 0 : draft.step.clamp(0, _steps.length - 1);
         _restored = !draft.isEmpty;
@@ -184,6 +196,8 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
       _status = OrderStatus.ordered;
       _method = PaymentMethod.cash;
       _paymentDate = dateOnly(DateTime.now());
+      _rx = Prescription.blank(dateOnly(DateTime.now()));
+      _rxEpoch++;
       _total.clear();
       _payment.clear();
       _number.text = '$_nextNumber';
@@ -219,6 +233,8 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
       paid: total > 0 ? (_paymentPaise ?? 0).clamp(0, total) : 0,
       method: _method,
       paymentDate: _paymentDate,
+      hasPrescription: !_rx.isEmpty,
+      prescriptionBrief: _rx.brief,
     );
   }
 
@@ -240,7 +256,7 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
           _numberError = badNumber ? 'Enter a number above zero' : null;
         });
         return !bad && !badNumber;
-      case 3:
+      case 4:
         return _moneyForm.currentState!.validate();
       default:
         return true;
@@ -283,6 +299,7 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
                     paidAt: _paymentDate,
                     method: _method,
                   ),
+            prescription: _rx.isEmpty ? null : _rx,
             receivedBy: user.id,
           );
       // The order exists now; the draft has done its job.
@@ -334,17 +351,23 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
       ),
       body: !_ready
           ? const Center(child: CircularProgressIndicator())
-          : Column(
+          : Stack(
               children: [
-                Expanded(child: wide ? _wideBody(last) : _phoneBody()),
-                WizardBottomBar(
-                  canGoBack: _step > 0,
-                  last: last,
-                  busy: _saving,
-                  maxWidth: wide ? Sizes.desktopMax : Sizes.contentMax,
-                  sidePadding: wide ? 32 : 16,
-                  onBack: _back,
-                  onNext: last ? _create : _next,
+                Positioned.fill(child: wide ? _wideBody(last) : _phoneBody()),
+                // Floats over the content, which leaves room for it.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: WizardBottomBar(
+                    canGoBack: _step > 0,
+                    last: last,
+                    busy: _saving,
+                    maxWidth: wide ? Sizes.desktopMax : Sizes.contentMax,
+                    sidePadding: wide ? 32 : 16,
+                    onBack: _back,
+                    onNext: last ? _create : _next,
+                  ),
                 ),
               ],
             ),
@@ -428,6 +451,7 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
       searchHint: 'Search by name or phone',
       addLabel: 'Add new customer',
       emptyMessage: 'No customers yet. Add one to continue.',
+      bottomInset: Sizes.floatingBarClearance,
     ),
     1 => EntityPicker<Consultant>(
       key: const ValueKey('consultant-picker'),
@@ -443,14 +467,21 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
       searchHint: 'Search by name',
       addLabel: 'Add new consultant',
       emptyMessage: 'No consultants yet. You can skip this step.',
+      bottomInset: Sizes.floatingBarClearance,
     ),
     2 => _datesStep(),
-    3 => _moneyStep(),
+    3 => _prescriptionStep(),
+    4 => _moneyStep(),
     _ => WizardReview(draft: _summary, wide: wide),
   };
 
   Widget _datesStep() => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+    padding: const EdgeInsets.fromLTRB(
+      16,
+      8,
+      16,
+      24 + Sizes.floatingBarClearance,
+    ),
     children: [
       WizardNumberTile(
         label: 'Order ID (optional)',
@@ -512,6 +543,22 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
     ],
   );
 
+  Widget _prescriptionStep() => ListView(
+    padding: const EdgeInsets.fromLTRB(
+      16,
+      8,
+      16,
+      24 + Sizes.floatingBarClearance,
+    ),
+    children: [
+      PrescriptionForm(
+        key: ValueKey('prescription-$_rxEpoch'),
+        value: _rx,
+        onChanged: (v) => _update(() => _rx = v),
+      ),
+    ],
+  );
+
   Widget _moneyStep() {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -523,7 +570,12 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
     return Form(
       key: _moneyForm,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          24 + Sizes.floatingBarClearance,
+        ),
         children: [
           TextFormField(
             controller: _total,

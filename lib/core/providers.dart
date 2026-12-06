@@ -13,6 +13,8 @@ import '../features/consultants/consultants.dart';
 import '../features/customers/data/drift_customer_repository.dart';
 import '../features/customers/customers.dart';
 import '../features/orders/data/drift_order_repository.dart';
+import '../features/orders/data/drift_prescription_repository.dart';
+import '../features/orders/data/pdf_invoice_renderer.dart';
 import '../features/orders/data/prefs_order_draft_store.dart';
 import '../features/orders/orders.dart';
 import 'database/app_database.dart';
@@ -63,6 +65,14 @@ final consultantRepositoryProvider = Provider<ConsultantRepository>(
 
 final orderRepositoryProvider = Provider<OrderRepository>(
   (ref) => DriftOrderRepository(ref.watch(databaseProvider)),
+);
+
+final prescriptionRepositoryProvider = Provider<PrescriptionRepository>(
+  (ref) => DriftPrescriptionRepository(ref.watch(databaseProvider)),
+);
+
+final invoiceRendererProvider = Provider<InvoiceRenderer>(
+  (ref) => PdfInvoiceRenderer(),
 );
 
 final orderDraftStoreProvider = Provider<OrderDraftStore>(

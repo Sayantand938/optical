@@ -3203,6 +3203,1686 @@ class PaymentsCompanion extends UpdateCompanion<PaymentRow> {
   }
 }
 
+class $PrescriptionsTable extends Prescriptions
+    with TableInfo<$PrescriptionsTable, PrescriptionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrescriptionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _orderIdMeta = const VerificationMeta(
+    'orderId',
+  );
+  @override
+  late final GeneratedColumn<String> orderId = GeneratedColumn<String>(
+    'order_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES orders (id)',
+    ),
+  );
+  static const VerificationMeta _prescribedOnMeta = const VerificationMeta(
+    'prescribedOn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> prescribedOn = GeneratedColumn<DateTime>(
+    'prescribed_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rightSphMeta = const VerificationMeta(
+    'rightSph',
+  );
+  @override
+  late final GeneratedColumn<int> rightSph = GeneratedColumn<int>(
+    'right_sph',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rightCylMeta = const VerificationMeta(
+    'rightCyl',
+  );
+  @override
+  late final GeneratedColumn<int> rightCyl = GeneratedColumn<int>(
+    'right_cyl',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rightAxisMeta = const VerificationMeta(
+    'rightAxis',
+  );
+  @override
+  late final GeneratedColumn<int> rightAxis = GeneratedColumn<int>(
+    'right_axis',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rightVaMeta = const VerificationMeta(
+    'rightVa',
+  );
+  @override
+  late final GeneratedColumn<String> rightVa = GeneratedColumn<String>(
+    'right_va',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rightNearVaMeta = const VerificationMeta(
+    'rightNearVa',
+  );
+  @override
+  late final GeneratedColumn<String> rightNearVa = GeneratedColumn<String>(
+    'right_near_va',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rightAdditionMeta = const VerificationMeta(
+    'rightAddition',
+  );
+  @override
+  late final GeneratedColumn<int> rightAddition = GeneratedColumn<int>(
+    'right_addition',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rightClSphMeta = const VerificationMeta(
+    'rightClSph',
+  );
+  @override
+  late final GeneratedColumn<int> rightClSph = GeneratedColumn<int>(
+    'right_cl_sph',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rightClCylMeta = const VerificationMeta(
+    'rightClCyl',
+  );
+  @override
+  late final GeneratedColumn<int> rightClCyl = GeneratedColumn<int>(
+    'right_cl_cyl',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rightClAxisMeta = const VerificationMeta(
+    'rightClAxis',
+  );
+  @override
+  late final GeneratedColumn<int> rightClAxis = GeneratedColumn<int>(
+    'right_cl_axis',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rightClVaMeta = const VerificationMeta(
+    'rightClVa',
+  );
+  @override
+  late final GeneratedColumn<String> rightClVa = GeneratedColumn<String>(
+    'right_cl_va',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftSphMeta = const VerificationMeta(
+    'leftSph',
+  );
+  @override
+  late final GeneratedColumn<int> leftSph = GeneratedColumn<int>(
+    'left_sph',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftCylMeta = const VerificationMeta(
+    'leftCyl',
+  );
+  @override
+  late final GeneratedColumn<int> leftCyl = GeneratedColumn<int>(
+    'left_cyl',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftAxisMeta = const VerificationMeta(
+    'leftAxis',
+  );
+  @override
+  late final GeneratedColumn<int> leftAxis = GeneratedColumn<int>(
+    'left_axis',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftVaMeta = const VerificationMeta('leftVa');
+  @override
+  late final GeneratedColumn<String> leftVa = GeneratedColumn<String>(
+    'left_va',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftNearVaMeta = const VerificationMeta(
+    'leftNearVa',
+  );
+  @override
+  late final GeneratedColumn<String> leftNearVa = GeneratedColumn<String>(
+    'left_near_va',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftAdditionMeta = const VerificationMeta(
+    'leftAddition',
+  );
+  @override
+  late final GeneratedColumn<int> leftAddition = GeneratedColumn<int>(
+    'left_addition',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftClSphMeta = const VerificationMeta(
+    'leftClSph',
+  );
+  @override
+  late final GeneratedColumn<int> leftClSph = GeneratedColumn<int>(
+    'left_cl_sph',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftClCylMeta = const VerificationMeta(
+    'leftClCyl',
+  );
+  @override
+  late final GeneratedColumn<int> leftClCyl = GeneratedColumn<int>(
+    'left_cl_cyl',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftClAxisMeta = const VerificationMeta(
+    'leftClAxis',
+  );
+  @override
+  late final GeneratedColumn<int> leftClAxis = GeneratedColumn<int>(
+    'left_cl_axis',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftClVaMeta = const VerificationMeta(
+    'leftClVa',
+  );
+  @override
+  late final GeneratedColumn<String> leftClVa = GeneratedColumn<String>(
+    'left_cl_va',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pdRightMeta = const VerificationMeta(
+    'pdRight',
+  );
+  @override
+  late final GeneratedColumn<int> pdRight = GeneratedColumn<int>(
+    'pd_right',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pdLeftMeta = const VerificationMeta('pdLeft');
+  @override
+  late final GeneratedColumn<int> pdLeft = GeneratedColumn<int>(
+    'pd_left',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pdTotalMeta = const VerificationMeta(
+    'pdTotal',
+  );
+  @override
+  late final GeneratedColumn<int> pdTotal = GeneratedColumn<int>(
+    'pd_total',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _medicineMeta = const VerificationMeta(
+    'medicine',
+  );
+  @override
+  late final GeneratedColumn<String> medicine = GeneratedColumn<String>(
+    'medicine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    orderId,
+    prescribedOn,
+    rightSph,
+    rightCyl,
+    rightAxis,
+    rightVa,
+    rightNearVa,
+    rightAddition,
+    rightClSph,
+    rightClCyl,
+    rightClAxis,
+    rightClVa,
+    leftSph,
+    leftCyl,
+    leftAxis,
+    leftVa,
+    leftNearVa,
+    leftAddition,
+    leftClSph,
+    leftClCyl,
+    leftClAxis,
+    leftClVa,
+    pdRight,
+    pdLeft,
+    pdTotal,
+    medicine,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'prescriptions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PrescriptionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('order_id')) {
+      context.handle(
+        _orderIdMeta,
+        orderId.isAcceptableOrUnknown(data['order_id']!, _orderIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderIdMeta);
+    }
+    if (data.containsKey('prescribed_on')) {
+      context.handle(
+        _prescribedOnMeta,
+        prescribedOn.isAcceptableOrUnknown(
+          data['prescribed_on']!,
+          _prescribedOnMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_prescribedOnMeta);
+    }
+    if (data.containsKey('right_sph')) {
+      context.handle(
+        _rightSphMeta,
+        rightSph.isAcceptableOrUnknown(data['right_sph']!, _rightSphMeta),
+      );
+    }
+    if (data.containsKey('right_cyl')) {
+      context.handle(
+        _rightCylMeta,
+        rightCyl.isAcceptableOrUnknown(data['right_cyl']!, _rightCylMeta),
+      );
+    }
+    if (data.containsKey('right_axis')) {
+      context.handle(
+        _rightAxisMeta,
+        rightAxis.isAcceptableOrUnknown(data['right_axis']!, _rightAxisMeta),
+      );
+    }
+    if (data.containsKey('right_va')) {
+      context.handle(
+        _rightVaMeta,
+        rightVa.isAcceptableOrUnknown(data['right_va']!, _rightVaMeta),
+      );
+    }
+    if (data.containsKey('right_near_va')) {
+      context.handle(
+        _rightNearVaMeta,
+        rightNearVa.isAcceptableOrUnknown(
+          data['right_near_va']!,
+          _rightNearVaMeta,
+        ),
+      );
+    }
+    if (data.containsKey('right_addition')) {
+      context.handle(
+        _rightAdditionMeta,
+        rightAddition.isAcceptableOrUnknown(
+          data['right_addition']!,
+          _rightAdditionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('right_cl_sph')) {
+      context.handle(
+        _rightClSphMeta,
+        rightClSph.isAcceptableOrUnknown(
+          data['right_cl_sph']!,
+          _rightClSphMeta,
+        ),
+      );
+    }
+    if (data.containsKey('right_cl_cyl')) {
+      context.handle(
+        _rightClCylMeta,
+        rightClCyl.isAcceptableOrUnknown(
+          data['right_cl_cyl']!,
+          _rightClCylMeta,
+        ),
+      );
+    }
+    if (data.containsKey('right_cl_axis')) {
+      context.handle(
+        _rightClAxisMeta,
+        rightClAxis.isAcceptableOrUnknown(
+          data['right_cl_axis']!,
+          _rightClAxisMeta,
+        ),
+      );
+    }
+    if (data.containsKey('right_cl_va')) {
+      context.handle(
+        _rightClVaMeta,
+        rightClVa.isAcceptableOrUnknown(data['right_cl_va']!, _rightClVaMeta),
+      );
+    }
+    if (data.containsKey('left_sph')) {
+      context.handle(
+        _leftSphMeta,
+        leftSph.isAcceptableOrUnknown(data['left_sph']!, _leftSphMeta),
+      );
+    }
+    if (data.containsKey('left_cyl')) {
+      context.handle(
+        _leftCylMeta,
+        leftCyl.isAcceptableOrUnknown(data['left_cyl']!, _leftCylMeta),
+      );
+    }
+    if (data.containsKey('left_axis')) {
+      context.handle(
+        _leftAxisMeta,
+        leftAxis.isAcceptableOrUnknown(data['left_axis']!, _leftAxisMeta),
+      );
+    }
+    if (data.containsKey('left_va')) {
+      context.handle(
+        _leftVaMeta,
+        leftVa.isAcceptableOrUnknown(data['left_va']!, _leftVaMeta),
+      );
+    }
+    if (data.containsKey('left_near_va')) {
+      context.handle(
+        _leftNearVaMeta,
+        leftNearVa.isAcceptableOrUnknown(
+          data['left_near_va']!,
+          _leftNearVaMeta,
+        ),
+      );
+    }
+    if (data.containsKey('left_addition')) {
+      context.handle(
+        _leftAdditionMeta,
+        leftAddition.isAcceptableOrUnknown(
+          data['left_addition']!,
+          _leftAdditionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('left_cl_sph')) {
+      context.handle(
+        _leftClSphMeta,
+        leftClSph.isAcceptableOrUnknown(data['left_cl_sph']!, _leftClSphMeta),
+      );
+    }
+    if (data.containsKey('left_cl_cyl')) {
+      context.handle(
+        _leftClCylMeta,
+        leftClCyl.isAcceptableOrUnknown(data['left_cl_cyl']!, _leftClCylMeta),
+      );
+    }
+    if (data.containsKey('left_cl_axis')) {
+      context.handle(
+        _leftClAxisMeta,
+        leftClAxis.isAcceptableOrUnknown(
+          data['left_cl_axis']!,
+          _leftClAxisMeta,
+        ),
+      );
+    }
+    if (data.containsKey('left_cl_va')) {
+      context.handle(
+        _leftClVaMeta,
+        leftClVa.isAcceptableOrUnknown(data['left_cl_va']!, _leftClVaMeta),
+      );
+    }
+    if (data.containsKey('pd_right')) {
+      context.handle(
+        _pdRightMeta,
+        pdRight.isAcceptableOrUnknown(data['pd_right']!, _pdRightMeta),
+      );
+    }
+    if (data.containsKey('pd_left')) {
+      context.handle(
+        _pdLeftMeta,
+        pdLeft.isAcceptableOrUnknown(data['pd_left']!, _pdLeftMeta),
+      );
+    }
+    if (data.containsKey('pd_total')) {
+      context.handle(
+        _pdTotalMeta,
+        pdTotal.isAcceptableOrUnknown(data['pd_total']!, _pdTotalMeta),
+      );
+    }
+    if (data.containsKey('medicine')) {
+      context.handle(
+        _medicineMeta,
+        medicine.isAcceptableOrUnknown(data['medicine']!, _medicineMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PrescriptionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PrescriptionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      orderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_id'],
+      )!,
+      prescribedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}prescribed_on'],
+      )!,
+      rightSph: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}right_sph'],
+      ),
+      rightCyl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}right_cyl'],
+      ),
+      rightAxis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}right_axis'],
+      ),
+      rightVa: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}right_va'],
+      ),
+      rightNearVa: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}right_near_va'],
+      ),
+      rightAddition: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}right_addition'],
+      ),
+      rightClSph: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}right_cl_sph'],
+      ),
+      rightClCyl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}right_cl_cyl'],
+      ),
+      rightClAxis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}right_cl_axis'],
+      ),
+      rightClVa: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}right_cl_va'],
+      ),
+      leftSph: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}left_sph'],
+      ),
+      leftCyl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}left_cyl'],
+      ),
+      leftAxis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}left_axis'],
+      ),
+      leftVa: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}left_va'],
+      ),
+      leftNearVa: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}left_near_va'],
+      ),
+      leftAddition: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}left_addition'],
+      ),
+      leftClSph: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}left_cl_sph'],
+      ),
+      leftClCyl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}left_cl_cyl'],
+      ),
+      leftClAxis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}left_cl_axis'],
+      ),
+      leftClVa: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}left_cl_va'],
+      ),
+      pdRight: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pd_right'],
+      ),
+      pdLeft: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pd_left'],
+      ),
+      pdTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pd_total'],
+      ),
+      medicine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}medicine'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $PrescriptionsTable createAlias(String alias) {
+    return $PrescriptionsTable(attachedDatabase, alias);
+  }
+}
+
+class PrescriptionRow extends DataClass implements Insertable<PrescriptionRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String orderId;
+  final DateTime prescribedOn;
+  final int? rightSph;
+  final int? rightCyl;
+  final int? rightAxis;
+  final String? rightVa;
+  final String? rightNearVa;
+  final int? rightAddition;
+  final int? rightClSph;
+  final int? rightClCyl;
+  final int? rightClAxis;
+  final String? rightClVa;
+  final int? leftSph;
+  final int? leftCyl;
+  final int? leftAxis;
+  final String? leftVa;
+  final String? leftNearVa;
+  final int? leftAddition;
+  final int? leftClSph;
+  final int? leftClCyl;
+  final int? leftClAxis;
+  final String? leftClVa;
+  final int? pdRight;
+  final int? pdLeft;
+  final int? pdTotal;
+  final String? medicine;
+  final String? notes;
+  const PrescriptionRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.orderId,
+    required this.prescribedOn,
+    this.rightSph,
+    this.rightCyl,
+    this.rightAxis,
+    this.rightVa,
+    this.rightNearVa,
+    this.rightAddition,
+    this.rightClSph,
+    this.rightClCyl,
+    this.rightClAxis,
+    this.rightClVa,
+    this.leftSph,
+    this.leftCyl,
+    this.leftAxis,
+    this.leftVa,
+    this.leftNearVa,
+    this.leftAddition,
+    this.leftClSph,
+    this.leftClCyl,
+    this.leftClAxis,
+    this.leftClVa,
+    this.pdRight,
+    this.pdLeft,
+    this.pdTotal,
+    this.medicine,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['order_id'] = Variable<String>(orderId);
+    map['prescribed_on'] = Variable<DateTime>(prescribedOn);
+    if (!nullToAbsent || rightSph != null) {
+      map['right_sph'] = Variable<int>(rightSph);
+    }
+    if (!nullToAbsent || rightCyl != null) {
+      map['right_cyl'] = Variable<int>(rightCyl);
+    }
+    if (!nullToAbsent || rightAxis != null) {
+      map['right_axis'] = Variable<int>(rightAxis);
+    }
+    if (!nullToAbsent || rightVa != null) {
+      map['right_va'] = Variable<String>(rightVa);
+    }
+    if (!nullToAbsent || rightNearVa != null) {
+      map['right_near_va'] = Variable<String>(rightNearVa);
+    }
+    if (!nullToAbsent || rightAddition != null) {
+      map['right_addition'] = Variable<int>(rightAddition);
+    }
+    if (!nullToAbsent || rightClSph != null) {
+      map['right_cl_sph'] = Variable<int>(rightClSph);
+    }
+    if (!nullToAbsent || rightClCyl != null) {
+      map['right_cl_cyl'] = Variable<int>(rightClCyl);
+    }
+    if (!nullToAbsent || rightClAxis != null) {
+      map['right_cl_axis'] = Variable<int>(rightClAxis);
+    }
+    if (!nullToAbsent || rightClVa != null) {
+      map['right_cl_va'] = Variable<String>(rightClVa);
+    }
+    if (!nullToAbsent || leftSph != null) {
+      map['left_sph'] = Variable<int>(leftSph);
+    }
+    if (!nullToAbsent || leftCyl != null) {
+      map['left_cyl'] = Variable<int>(leftCyl);
+    }
+    if (!nullToAbsent || leftAxis != null) {
+      map['left_axis'] = Variable<int>(leftAxis);
+    }
+    if (!nullToAbsent || leftVa != null) {
+      map['left_va'] = Variable<String>(leftVa);
+    }
+    if (!nullToAbsent || leftNearVa != null) {
+      map['left_near_va'] = Variable<String>(leftNearVa);
+    }
+    if (!nullToAbsent || leftAddition != null) {
+      map['left_addition'] = Variable<int>(leftAddition);
+    }
+    if (!nullToAbsent || leftClSph != null) {
+      map['left_cl_sph'] = Variable<int>(leftClSph);
+    }
+    if (!nullToAbsent || leftClCyl != null) {
+      map['left_cl_cyl'] = Variable<int>(leftClCyl);
+    }
+    if (!nullToAbsent || leftClAxis != null) {
+      map['left_cl_axis'] = Variable<int>(leftClAxis);
+    }
+    if (!nullToAbsent || leftClVa != null) {
+      map['left_cl_va'] = Variable<String>(leftClVa);
+    }
+    if (!nullToAbsent || pdRight != null) {
+      map['pd_right'] = Variable<int>(pdRight);
+    }
+    if (!nullToAbsent || pdLeft != null) {
+      map['pd_left'] = Variable<int>(pdLeft);
+    }
+    if (!nullToAbsent || pdTotal != null) {
+      map['pd_total'] = Variable<int>(pdTotal);
+    }
+    if (!nullToAbsent || medicine != null) {
+      map['medicine'] = Variable<String>(medicine);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  PrescriptionsCompanion toCompanion(bool nullToAbsent) {
+    return PrescriptionsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      orderId: Value(orderId),
+      prescribedOn: Value(prescribedOn),
+      rightSph: rightSph == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightSph),
+      rightCyl: rightCyl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightCyl),
+      rightAxis: rightAxis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightAxis),
+      rightVa: rightVa == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightVa),
+      rightNearVa: rightNearVa == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightNearVa),
+      rightAddition: rightAddition == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightAddition),
+      rightClSph: rightClSph == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightClSph),
+      rightClCyl: rightClCyl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightClCyl),
+      rightClAxis: rightClAxis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightClAxis),
+      rightClVa: rightClVa == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rightClVa),
+      leftSph: leftSph == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftSph),
+      leftCyl: leftCyl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftCyl),
+      leftAxis: leftAxis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftAxis),
+      leftVa: leftVa == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftVa),
+      leftNearVa: leftNearVa == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftNearVa),
+      leftAddition: leftAddition == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftAddition),
+      leftClSph: leftClSph == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftClSph),
+      leftClCyl: leftClCyl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftClCyl),
+      leftClAxis: leftClAxis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftClAxis),
+      leftClVa: leftClVa == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leftClVa),
+      pdRight: pdRight == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pdRight),
+      pdLeft: pdLeft == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pdLeft),
+      pdTotal: pdTotal == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pdTotal),
+      medicine: medicine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(medicine),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory PrescriptionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PrescriptionRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      orderId: serializer.fromJson<String>(json['orderId']),
+      prescribedOn: serializer.fromJson<DateTime>(json['prescribedOn']),
+      rightSph: serializer.fromJson<int?>(json['rightSph']),
+      rightCyl: serializer.fromJson<int?>(json['rightCyl']),
+      rightAxis: serializer.fromJson<int?>(json['rightAxis']),
+      rightVa: serializer.fromJson<String?>(json['rightVa']),
+      rightNearVa: serializer.fromJson<String?>(json['rightNearVa']),
+      rightAddition: serializer.fromJson<int?>(json['rightAddition']),
+      rightClSph: serializer.fromJson<int?>(json['rightClSph']),
+      rightClCyl: serializer.fromJson<int?>(json['rightClCyl']),
+      rightClAxis: serializer.fromJson<int?>(json['rightClAxis']),
+      rightClVa: serializer.fromJson<String?>(json['rightClVa']),
+      leftSph: serializer.fromJson<int?>(json['leftSph']),
+      leftCyl: serializer.fromJson<int?>(json['leftCyl']),
+      leftAxis: serializer.fromJson<int?>(json['leftAxis']),
+      leftVa: serializer.fromJson<String?>(json['leftVa']),
+      leftNearVa: serializer.fromJson<String?>(json['leftNearVa']),
+      leftAddition: serializer.fromJson<int?>(json['leftAddition']),
+      leftClSph: serializer.fromJson<int?>(json['leftClSph']),
+      leftClCyl: serializer.fromJson<int?>(json['leftClCyl']),
+      leftClAxis: serializer.fromJson<int?>(json['leftClAxis']),
+      leftClVa: serializer.fromJson<String?>(json['leftClVa']),
+      pdRight: serializer.fromJson<int?>(json['pdRight']),
+      pdLeft: serializer.fromJson<int?>(json['pdLeft']),
+      pdTotal: serializer.fromJson<int?>(json['pdTotal']),
+      medicine: serializer.fromJson<String?>(json['medicine']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'orderId': serializer.toJson<String>(orderId),
+      'prescribedOn': serializer.toJson<DateTime>(prescribedOn),
+      'rightSph': serializer.toJson<int?>(rightSph),
+      'rightCyl': serializer.toJson<int?>(rightCyl),
+      'rightAxis': serializer.toJson<int?>(rightAxis),
+      'rightVa': serializer.toJson<String?>(rightVa),
+      'rightNearVa': serializer.toJson<String?>(rightNearVa),
+      'rightAddition': serializer.toJson<int?>(rightAddition),
+      'rightClSph': serializer.toJson<int?>(rightClSph),
+      'rightClCyl': serializer.toJson<int?>(rightClCyl),
+      'rightClAxis': serializer.toJson<int?>(rightClAxis),
+      'rightClVa': serializer.toJson<String?>(rightClVa),
+      'leftSph': serializer.toJson<int?>(leftSph),
+      'leftCyl': serializer.toJson<int?>(leftCyl),
+      'leftAxis': serializer.toJson<int?>(leftAxis),
+      'leftVa': serializer.toJson<String?>(leftVa),
+      'leftNearVa': serializer.toJson<String?>(leftNearVa),
+      'leftAddition': serializer.toJson<int?>(leftAddition),
+      'leftClSph': serializer.toJson<int?>(leftClSph),
+      'leftClCyl': serializer.toJson<int?>(leftClCyl),
+      'leftClAxis': serializer.toJson<int?>(leftClAxis),
+      'leftClVa': serializer.toJson<String?>(leftClVa),
+      'pdRight': serializer.toJson<int?>(pdRight),
+      'pdLeft': serializer.toJson<int?>(pdLeft),
+      'pdTotal': serializer.toJson<int?>(pdTotal),
+      'medicine': serializer.toJson<String?>(medicine),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  PrescriptionRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? orderId,
+    DateTime? prescribedOn,
+    Value<int?> rightSph = const Value.absent(),
+    Value<int?> rightCyl = const Value.absent(),
+    Value<int?> rightAxis = const Value.absent(),
+    Value<String?> rightVa = const Value.absent(),
+    Value<String?> rightNearVa = const Value.absent(),
+    Value<int?> rightAddition = const Value.absent(),
+    Value<int?> rightClSph = const Value.absent(),
+    Value<int?> rightClCyl = const Value.absent(),
+    Value<int?> rightClAxis = const Value.absent(),
+    Value<String?> rightClVa = const Value.absent(),
+    Value<int?> leftSph = const Value.absent(),
+    Value<int?> leftCyl = const Value.absent(),
+    Value<int?> leftAxis = const Value.absent(),
+    Value<String?> leftVa = const Value.absent(),
+    Value<String?> leftNearVa = const Value.absent(),
+    Value<int?> leftAddition = const Value.absent(),
+    Value<int?> leftClSph = const Value.absent(),
+    Value<int?> leftClCyl = const Value.absent(),
+    Value<int?> leftClAxis = const Value.absent(),
+    Value<String?> leftClVa = const Value.absent(),
+    Value<int?> pdRight = const Value.absent(),
+    Value<int?> pdLeft = const Value.absent(),
+    Value<int?> pdTotal = const Value.absent(),
+    Value<String?> medicine = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => PrescriptionRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    orderId: orderId ?? this.orderId,
+    prescribedOn: prescribedOn ?? this.prescribedOn,
+    rightSph: rightSph.present ? rightSph.value : this.rightSph,
+    rightCyl: rightCyl.present ? rightCyl.value : this.rightCyl,
+    rightAxis: rightAxis.present ? rightAxis.value : this.rightAxis,
+    rightVa: rightVa.present ? rightVa.value : this.rightVa,
+    rightNearVa: rightNearVa.present ? rightNearVa.value : this.rightNearVa,
+    rightAddition: rightAddition.present
+        ? rightAddition.value
+        : this.rightAddition,
+    rightClSph: rightClSph.present ? rightClSph.value : this.rightClSph,
+    rightClCyl: rightClCyl.present ? rightClCyl.value : this.rightClCyl,
+    rightClAxis: rightClAxis.present ? rightClAxis.value : this.rightClAxis,
+    rightClVa: rightClVa.present ? rightClVa.value : this.rightClVa,
+    leftSph: leftSph.present ? leftSph.value : this.leftSph,
+    leftCyl: leftCyl.present ? leftCyl.value : this.leftCyl,
+    leftAxis: leftAxis.present ? leftAxis.value : this.leftAxis,
+    leftVa: leftVa.present ? leftVa.value : this.leftVa,
+    leftNearVa: leftNearVa.present ? leftNearVa.value : this.leftNearVa,
+    leftAddition: leftAddition.present ? leftAddition.value : this.leftAddition,
+    leftClSph: leftClSph.present ? leftClSph.value : this.leftClSph,
+    leftClCyl: leftClCyl.present ? leftClCyl.value : this.leftClCyl,
+    leftClAxis: leftClAxis.present ? leftClAxis.value : this.leftClAxis,
+    leftClVa: leftClVa.present ? leftClVa.value : this.leftClVa,
+    pdRight: pdRight.present ? pdRight.value : this.pdRight,
+    pdLeft: pdLeft.present ? pdLeft.value : this.pdLeft,
+    pdTotal: pdTotal.present ? pdTotal.value : this.pdTotal,
+    medicine: medicine.present ? medicine.value : this.medicine,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  PrescriptionRow copyWithCompanion(PrescriptionsCompanion data) {
+    return PrescriptionRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      orderId: data.orderId.present ? data.orderId.value : this.orderId,
+      prescribedOn: data.prescribedOn.present
+          ? data.prescribedOn.value
+          : this.prescribedOn,
+      rightSph: data.rightSph.present ? data.rightSph.value : this.rightSph,
+      rightCyl: data.rightCyl.present ? data.rightCyl.value : this.rightCyl,
+      rightAxis: data.rightAxis.present ? data.rightAxis.value : this.rightAxis,
+      rightVa: data.rightVa.present ? data.rightVa.value : this.rightVa,
+      rightNearVa: data.rightNearVa.present
+          ? data.rightNearVa.value
+          : this.rightNearVa,
+      rightAddition: data.rightAddition.present
+          ? data.rightAddition.value
+          : this.rightAddition,
+      rightClSph: data.rightClSph.present
+          ? data.rightClSph.value
+          : this.rightClSph,
+      rightClCyl: data.rightClCyl.present
+          ? data.rightClCyl.value
+          : this.rightClCyl,
+      rightClAxis: data.rightClAxis.present
+          ? data.rightClAxis.value
+          : this.rightClAxis,
+      rightClVa: data.rightClVa.present ? data.rightClVa.value : this.rightClVa,
+      leftSph: data.leftSph.present ? data.leftSph.value : this.leftSph,
+      leftCyl: data.leftCyl.present ? data.leftCyl.value : this.leftCyl,
+      leftAxis: data.leftAxis.present ? data.leftAxis.value : this.leftAxis,
+      leftVa: data.leftVa.present ? data.leftVa.value : this.leftVa,
+      leftNearVa: data.leftNearVa.present
+          ? data.leftNearVa.value
+          : this.leftNearVa,
+      leftAddition: data.leftAddition.present
+          ? data.leftAddition.value
+          : this.leftAddition,
+      leftClSph: data.leftClSph.present ? data.leftClSph.value : this.leftClSph,
+      leftClCyl: data.leftClCyl.present ? data.leftClCyl.value : this.leftClCyl,
+      leftClAxis: data.leftClAxis.present
+          ? data.leftClAxis.value
+          : this.leftClAxis,
+      leftClVa: data.leftClVa.present ? data.leftClVa.value : this.leftClVa,
+      pdRight: data.pdRight.present ? data.pdRight.value : this.pdRight,
+      pdLeft: data.pdLeft.present ? data.pdLeft.value : this.pdLeft,
+      pdTotal: data.pdTotal.present ? data.pdTotal.value : this.pdTotal,
+      medicine: data.medicine.present ? data.medicine.value : this.medicine,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrescriptionRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('orderId: $orderId, ')
+          ..write('prescribedOn: $prescribedOn, ')
+          ..write('rightSph: $rightSph, ')
+          ..write('rightCyl: $rightCyl, ')
+          ..write('rightAxis: $rightAxis, ')
+          ..write('rightVa: $rightVa, ')
+          ..write('rightNearVa: $rightNearVa, ')
+          ..write('rightAddition: $rightAddition, ')
+          ..write('rightClSph: $rightClSph, ')
+          ..write('rightClCyl: $rightClCyl, ')
+          ..write('rightClAxis: $rightClAxis, ')
+          ..write('rightClVa: $rightClVa, ')
+          ..write('leftSph: $leftSph, ')
+          ..write('leftCyl: $leftCyl, ')
+          ..write('leftAxis: $leftAxis, ')
+          ..write('leftVa: $leftVa, ')
+          ..write('leftNearVa: $leftNearVa, ')
+          ..write('leftAddition: $leftAddition, ')
+          ..write('leftClSph: $leftClSph, ')
+          ..write('leftClCyl: $leftClCyl, ')
+          ..write('leftClAxis: $leftClAxis, ')
+          ..write('leftClVa: $leftClVa, ')
+          ..write('pdRight: $pdRight, ')
+          ..write('pdLeft: $pdLeft, ')
+          ..write('pdTotal: $pdTotal, ')
+          ..write('medicine: $medicine, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    orderId,
+    prescribedOn,
+    rightSph,
+    rightCyl,
+    rightAxis,
+    rightVa,
+    rightNearVa,
+    rightAddition,
+    rightClSph,
+    rightClCyl,
+    rightClAxis,
+    rightClVa,
+    leftSph,
+    leftCyl,
+    leftAxis,
+    leftVa,
+    leftNearVa,
+    leftAddition,
+    leftClSph,
+    leftClCyl,
+    leftClAxis,
+    leftClVa,
+    pdRight,
+    pdLeft,
+    pdTotal,
+    medicine,
+    notes,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PrescriptionRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.orderId == this.orderId &&
+          other.prescribedOn == this.prescribedOn &&
+          other.rightSph == this.rightSph &&
+          other.rightCyl == this.rightCyl &&
+          other.rightAxis == this.rightAxis &&
+          other.rightVa == this.rightVa &&
+          other.rightNearVa == this.rightNearVa &&
+          other.rightAddition == this.rightAddition &&
+          other.rightClSph == this.rightClSph &&
+          other.rightClCyl == this.rightClCyl &&
+          other.rightClAxis == this.rightClAxis &&
+          other.rightClVa == this.rightClVa &&
+          other.leftSph == this.leftSph &&
+          other.leftCyl == this.leftCyl &&
+          other.leftAxis == this.leftAxis &&
+          other.leftVa == this.leftVa &&
+          other.leftNearVa == this.leftNearVa &&
+          other.leftAddition == this.leftAddition &&
+          other.leftClSph == this.leftClSph &&
+          other.leftClCyl == this.leftClCyl &&
+          other.leftClAxis == this.leftClAxis &&
+          other.leftClVa == this.leftClVa &&
+          other.pdRight == this.pdRight &&
+          other.pdLeft == this.pdLeft &&
+          other.pdTotal == this.pdTotal &&
+          other.medicine == this.medicine &&
+          other.notes == this.notes);
+}
+
+class PrescriptionsCompanion extends UpdateCompanion<PrescriptionRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> orderId;
+  final Value<DateTime> prescribedOn;
+  final Value<int?> rightSph;
+  final Value<int?> rightCyl;
+  final Value<int?> rightAxis;
+  final Value<String?> rightVa;
+  final Value<String?> rightNearVa;
+  final Value<int?> rightAddition;
+  final Value<int?> rightClSph;
+  final Value<int?> rightClCyl;
+  final Value<int?> rightClAxis;
+  final Value<String?> rightClVa;
+  final Value<int?> leftSph;
+  final Value<int?> leftCyl;
+  final Value<int?> leftAxis;
+  final Value<String?> leftVa;
+  final Value<String?> leftNearVa;
+  final Value<int?> leftAddition;
+  final Value<int?> leftClSph;
+  final Value<int?> leftClCyl;
+  final Value<int?> leftClAxis;
+  final Value<String?> leftClVa;
+  final Value<int?> pdRight;
+  final Value<int?> pdLeft;
+  final Value<int?> pdTotal;
+  final Value<String?> medicine;
+  final Value<String?> notes;
+  final Value<int> rowid;
+  const PrescriptionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.orderId = const Value.absent(),
+    this.prescribedOn = const Value.absent(),
+    this.rightSph = const Value.absent(),
+    this.rightCyl = const Value.absent(),
+    this.rightAxis = const Value.absent(),
+    this.rightVa = const Value.absent(),
+    this.rightNearVa = const Value.absent(),
+    this.rightAddition = const Value.absent(),
+    this.rightClSph = const Value.absent(),
+    this.rightClCyl = const Value.absent(),
+    this.rightClAxis = const Value.absent(),
+    this.rightClVa = const Value.absent(),
+    this.leftSph = const Value.absent(),
+    this.leftCyl = const Value.absent(),
+    this.leftAxis = const Value.absent(),
+    this.leftVa = const Value.absent(),
+    this.leftNearVa = const Value.absent(),
+    this.leftAddition = const Value.absent(),
+    this.leftClSph = const Value.absent(),
+    this.leftClCyl = const Value.absent(),
+    this.leftClAxis = const Value.absent(),
+    this.leftClVa = const Value.absent(),
+    this.pdRight = const Value.absent(),
+    this.pdLeft = const Value.absent(),
+    this.pdTotal = const Value.absent(),
+    this.medicine = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PrescriptionsCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String orderId,
+    required DateTime prescribedOn,
+    this.rightSph = const Value.absent(),
+    this.rightCyl = const Value.absent(),
+    this.rightAxis = const Value.absent(),
+    this.rightVa = const Value.absent(),
+    this.rightNearVa = const Value.absent(),
+    this.rightAddition = const Value.absent(),
+    this.rightClSph = const Value.absent(),
+    this.rightClCyl = const Value.absent(),
+    this.rightClAxis = const Value.absent(),
+    this.rightClVa = const Value.absent(),
+    this.leftSph = const Value.absent(),
+    this.leftCyl = const Value.absent(),
+    this.leftAxis = const Value.absent(),
+    this.leftVa = const Value.absent(),
+    this.leftNearVa = const Value.absent(),
+    this.leftAddition = const Value.absent(),
+    this.leftClSph = const Value.absent(),
+    this.leftClCyl = const Value.absent(),
+    this.leftClAxis = const Value.absent(),
+    this.leftClVa = const Value.absent(),
+    this.pdRight = const Value.absent(),
+    this.pdLeft = const Value.absent(),
+    this.pdTotal = const Value.absent(),
+    this.medicine = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : orderId = Value(orderId),
+       prescribedOn = Value(prescribedOn);
+  static Insertable<PrescriptionRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? orderId,
+    Expression<DateTime>? prescribedOn,
+    Expression<int>? rightSph,
+    Expression<int>? rightCyl,
+    Expression<int>? rightAxis,
+    Expression<String>? rightVa,
+    Expression<String>? rightNearVa,
+    Expression<int>? rightAddition,
+    Expression<int>? rightClSph,
+    Expression<int>? rightClCyl,
+    Expression<int>? rightClAxis,
+    Expression<String>? rightClVa,
+    Expression<int>? leftSph,
+    Expression<int>? leftCyl,
+    Expression<int>? leftAxis,
+    Expression<String>? leftVa,
+    Expression<String>? leftNearVa,
+    Expression<int>? leftAddition,
+    Expression<int>? leftClSph,
+    Expression<int>? leftClCyl,
+    Expression<int>? leftClAxis,
+    Expression<String>? leftClVa,
+    Expression<int>? pdRight,
+    Expression<int>? pdLeft,
+    Expression<int>? pdTotal,
+    Expression<String>? medicine,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (orderId != null) 'order_id': orderId,
+      if (prescribedOn != null) 'prescribed_on': prescribedOn,
+      if (rightSph != null) 'right_sph': rightSph,
+      if (rightCyl != null) 'right_cyl': rightCyl,
+      if (rightAxis != null) 'right_axis': rightAxis,
+      if (rightVa != null) 'right_va': rightVa,
+      if (rightNearVa != null) 'right_near_va': rightNearVa,
+      if (rightAddition != null) 'right_addition': rightAddition,
+      if (rightClSph != null) 'right_cl_sph': rightClSph,
+      if (rightClCyl != null) 'right_cl_cyl': rightClCyl,
+      if (rightClAxis != null) 'right_cl_axis': rightClAxis,
+      if (rightClVa != null) 'right_cl_va': rightClVa,
+      if (leftSph != null) 'left_sph': leftSph,
+      if (leftCyl != null) 'left_cyl': leftCyl,
+      if (leftAxis != null) 'left_axis': leftAxis,
+      if (leftVa != null) 'left_va': leftVa,
+      if (leftNearVa != null) 'left_near_va': leftNearVa,
+      if (leftAddition != null) 'left_addition': leftAddition,
+      if (leftClSph != null) 'left_cl_sph': leftClSph,
+      if (leftClCyl != null) 'left_cl_cyl': leftClCyl,
+      if (leftClAxis != null) 'left_cl_axis': leftClAxis,
+      if (leftClVa != null) 'left_cl_va': leftClVa,
+      if (pdRight != null) 'pd_right': pdRight,
+      if (pdLeft != null) 'pd_left': pdLeft,
+      if (pdTotal != null) 'pd_total': pdTotal,
+      if (medicine != null) 'medicine': medicine,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PrescriptionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? orderId,
+    Value<DateTime>? prescribedOn,
+    Value<int?>? rightSph,
+    Value<int?>? rightCyl,
+    Value<int?>? rightAxis,
+    Value<String?>? rightVa,
+    Value<String?>? rightNearVa,
+    Value<int?>? rightAddition,
+    Value<int?>? rightClSph,
+    Value<int?>? rightClCyl,
+    Value<int?>? rightClAxis,
+    Value<String?>? rightClVa,
+    Value<int?>? leftSph,
+    Value<int?>? leftCyl,
+    Value<int?>? leftAxis,
+    Value<String?>? leftVa,
+    Value<String?>? leftNearVa,
+    Value<int?>? leftAddition,
+    Value<int?>? leftClSph,
+    Value<int?>? leftClCyl,
+    Value<int?>? leftClAxis,
+    Value<String?>? leftClVa,
+    Value<int?>? pdRight,
+    Value<int?>? pdLeft,
+    Value<int?>? pdTotal,
+    Value<String?>? medicine,
+    Value<String?>? notes,
+    Value<int>? rowid,
+  }) {
+    return PrescriptionsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      orderId: orderId ?? this.orderId,
+      prescribedOn: prescribedOn ?? this.prescribedOn,
+      rightSph: rightSph ?? this.rightSph,
+      rightCyl: rightCyl ?? this.rightCyl,
+      rightAxis: rightAxis ?? this.rightAxis,
+      rightVa: rightVa ?? this.rightVa,
+      rightNearVa: rightNearVa ?? this.rightNearVa,
+      rightAddition: rightAddition ?? this.rightAddition,
+      rightClSph: rightClSph ?? this.rightClSph,
+      rightClCyl: rightClCyl ?? this.rightClCyl,
+      rightClAxis: rightClAxis ?? this.rightClAxis,
+      rightClVa: rightClVa ?? this.rightClVa,
+      leftSph: leftSph ?? this.leftSph,
+      leftCyl: leftCyl ?? this.leftCyl,
+      leftAxis: leftAxis ?? this.leftAxis,
+      leftVa: leftVa ?? this.leftVa,
+      leftNearVa: leftNearVa ?? this.leftNearVa,
+      leftAddition: leftAddition ?? this.leftAddition,
+      leftClSph: leftClSph ?? this.leftClSph,
+      leftClCyl: leftClCyl ?? this.leftClCyl,
+      leftClAxis: leftClAxis ?? this.leftClAxis,
+      leftClVa: leftClVa ?? this.leftClVa,
+      pdRight: pdRight ?? this.pdRight,
+      pdLeft: pdLeft ?? this.pdLeft,
+      pdTotal: pdTotal ?? this.pdTotal,
+      medicine: medicine ?? this.medicine,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (orderId.present) {
+      map['order_id'] = Variable<String>(orderId.value);
+    }
+    if (prescribedOn.present) {
+      map['prescribed_on'] = Variable<DateTime>(prescribedOn.value);
+    }
+    if (rightSph.present) {
+      map['right_sph'] = Variable<int>(rightSph.value);
+    }
+    if (rightCyl.present) {
+      map['right_cyl'] = Variable<int>(rightCyl.value);
+    }
+    if (rightAxis.present) {
+      map['right_axis'] = Variable<int>(rightAxis.value);
+    }
+    if (rightVa.present) {
+      map['right_va'] = Variable<String>(rightVa.value);
+    }
+    if (rightNearVa.present) {
+      map['right_near_va'] = Variable<String>(rightNearVa.value);
+    }
+    if (rightAddition.present) {
+      map['right_addition'] = Variable<int>(rightAddition.value);
+    }
+    if (rightClSph.present) {
+      map['right_cl_sph'] = Variable<int>(rightClSph.value);
+    }
+    if (rightClCyl.present) {
+      map['right_cl_cyl'] = Variable<int>(rightClCyl.value);
+    }
+    if (rightClAxis.present) {
+      map['right_cl_axis'] = Variable<int>(rightClAxis.value);
+    }
+    if (rightClVa.present) {
+      map['right_cl_va'] = Variable<String>(rightClVa.value);
+    }
+    if (leftSph.present) {
+      map['left_sph'] = Variable<int>(leftSph.value);
+    }
+    if (leftCyl.present) {
+      map['left_cyl'] = Variable<int>(leftCyl.value);
+    }
+    if (leftAxis.present) {
+      map['left_axis'] = Variable<int>(leftAxis.value);
+    }
+    if (leftVa.present) {
+      map['left_va'] = Variable<String>(leftVa.value);
+    }
+    if (leftNearVa.present) {
+      map['left_near_va'] = Variable<String>(leftNearVa.value);
+    }
+    if (leftAddition.present) {
+      map['left_addition'] = Variable<int>(leftAddition.value);
+    }
+    if (leftClSph.present) {
+      map['left_cl_sph'] = Variable<int>(leftClSph.value);
+    }
+    if (leftClCyl.present) {
+      map['left_cl_cyl'] = Variable<int>(leftClCyl.value);
+    }
+    if (leftClAxis.present) {
+      map['left_cl_axis'] = Variable<int>(leftClAxis.value);
+    }
+    if (leftClVa.present) {
+      map['left_cl_va'] = Variable<String>(leftClVa.value);
+    }
+    if (pdRight.present) {
+      map['pd_right'] = Variable<int>(pdRight.value);
+    }
+    if (pdLeft.present) {
+      map['pd_left'] = Variable<int>(pdLeft.value);
+    }
+    if (pdTotal.present) {
+      map['pd_total'] = Variable<int>(pdTotal.value);
+    }
+    if (medicine.present) {
+      map['medicine'] = Variable<String>(medicine.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrescriptionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('orderId: $orderId, ')
+          ..write('prescribedOn: $prescribedOn, ')
+          ..write('rightSph: $rightSph, ')
+          ..write('rightCyl: $rightCyl, ')
+          ..write('rightAxis: $rightAxis, ')
+          ..write('rightVa: $rightVa, ')
+          ..write('rightNearVa: $rightNearVa, ')
+          ..write('rightAddition: $rightAddition, ')
+          ..write('rightClSph: $rightClSph, ')
+          ..write('rightClCyl: $rightClCyl, ')
+          ..write('rightClAxis: $rightClAxis, ')
+          ..write('rightClVa: $rightClVa, ')
+          ..write('leftSph: $leftSph, ')
+          ..write('leftCyl: $leftCyl, ')
+          ..write('leftAxis: $leftAxis, ')
+          ..write('leftVa: $leftVa, ')
+          ..write('leftNearVa: $leftNearVa, ')
+          ..write('leftAddition: $leftAddition, ')
+          ..write('leftClSph: $leftClSph, ')
+          ..write('leftClCyl: $leftClCyl, ')
+          ..write('leftClAxis: $leftClAxis, ')
+          ..write('leftClVa: $leftClVa, ')
+          ..write('pdRight: $pdRight, ')
+          ..write('pdLeft: $pdLeft, ')
+          ..write('pdTotal: $pdTotal, ')
+          ..write('medicine: $medicine, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3211,6 +4891,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ConsultantsTable consultants = $ConsultantsTable(this);
   late final $OrdersTable orders = $OrdersTable(this);
   late final $PaymentsTable payments = $PaymentsTable(this);
+  late final $PrescriptionsTable prescriptions = $PrescriptionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3221,6 +4902,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     consultants,
     orders,
     payments,
+    prescriptions,
   ];
 }
 
@@ -4526,6 +6208,24 @@ final class $$OrdersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PrescriptionsTable, List<PrescriptionRow>>
+  _prescriptionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.prescriptions,
+    aliasName: 'orders__id__prescriptions__order_id',
+  );
+
+  $$PrescriptionsTableProcessedTableManager get prescriptionsRefs {
+    final manager = $$PrescriptionsTableTableManager(
+      $_db,
+      $_db.prescriptions,
+    ).filter((f) => f.orderId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_prescriptionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$OrdersTableFilterComposer
@@ -4650,6 +6350,31 @@ class $$OrdersTableFilterComposer
           }) => $$PaymentsTableFilterComposer(
             $db: $db,
             $table: $db.payments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> prescriptionsRefs(
+    Expression<bool> Function($$PrescriptionsTableFilterComposer f) f,
+  ) {
+    final $$PrescriptionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.prescriptions,
+      getReferencedColumn: (t) => t.orderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PrescriptionsTableFilterComposer(
+            $db: $db,
+            $table: $db.prescriptions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4881,6 +6606,31 @@ class $$OrdersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> prescriptionsRefs<T extends Object>(
+    Expression<T> Function($$PrescriptionsTableAnnotationComposer a) f,
+  ) {
+    final $$PrescriptionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.prescriptions,
+      getReferencedColumn: (t) => t.orderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PrescriptionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.prescriptions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$OrdersTableTableManager
@@ -4900,6 +6650,7 @@ class $$OrdersTableTableManager
             bool customerId,
             bool consultantId,
             bool paymentsRefs,
+            bool prescriptionsRefs,
           })
         > {
   $$OrdersTableTableManager(_$AppDatabase db, $OrdersTable table)
@@ -4986,10 +6737,14 @@ class $$OrdersTableTableManager
                 customerId = false,
                 consultantId = false,
                 paymentsRefs = false,
+                prescriptionsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [if (paymentsRefs) db.payments],
+                  explicitlyWatchedTables: [
+                    if (paymentsRefs) db.payments,
+                    if (prescriptionsRefs) db.prescriptions,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -5053,6 +6808,26 @@ class $$OrdersTableTableManager
                           referencedColumn: 'order_id',
                           typedResults: items,
                         ),
+                      if (prescriptionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          OrderRow,
+                          $OrdersTable,
+                          PrescriptionRow,
+                          $PrescriptionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$OrdersTableReferences
+                              ._prescriptionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$OrdersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).prescriptionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'order_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5077,6 +6852,7 @@ typedef $$OrdersTableProcessedTableManager =
         bool customerId,
         bool consultantId,
         bool paymentsRefs,
+        bool prescriptionsRefs,
       })
     >;
 typedef $$PaymentsTableCreateCompanionBuilder = PaymentsCompanion Function({
@@ -5553,6 +7329,838 @@ typedef $$PaymentsTableProcessedTableManager =
       PaymentRow,
       PrefetchHooks Function({bool orderId, bool receivedBy})
     >;
+typedef $$PrescriptionsTableCreateCompanionBuilder =
+    PrescriptionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      required String orderId,
+      required DateTime prescribedOn,
+      Value<int?> rightSph,
+      Value<int?> rightCyl,
+      Value<int?> rightAxis,
+      Value<String?> rightVa,
+      Value<String?> rightNearVa,
+      Value<int?> rightAddition,
+      Value<int?> rightClSph,
+      Value<int?> rightClCyl,
+      Value<int?> rightClAxis,
+      Value<String?> rightClVa,
+      Value<int?> leftSph,
+      Value<int?> leftCyl,
+      Value<int?> leftAxis,
+      Value<String?> leftVa,
+      Value<String?> leftNearVa,
+      Value<int?> leftAddition,
+      Value<int?> leftClSph,
+      Value<int?> leftClCyl,
+      Value<int?> leftClAxis,
+      Value<String?> leftClVa,
+      Value<int?> pdRight,
+      Value<int?> pdLeft,
+      Value<int?> pdTotal,
+      Value<String?> medicine,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+typedef $$PrescriptionsTableUpdateCompanionBuilder =
+    PrescriptionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> orderId,
+      Value<DateTime> prescribedOn,
+      Value<int?> rightSph,
+      Value<int?> rightCyl,
+      Value<int?> rightAxis,
+      Value<String?> rightVa,
+      Value<String?> rightNearVa,
+      Value<int?> rightAddition,
+      Value<int?> rightClSph,
+      Value<int?> rightClCyl,
+      Value<int?> rightClAxis,
+      Value<String?> rightClVa,
+      Value<int?> leftSph,
+      Value<int?> leftCyl,
+      Value<int?> leftAxis,
+      Value<String?> leftVa,
+      Value<String?> leftNearVa,
+      Value<int?> leftAddition,
+      Value<int?> leftClSph,
+      Value<int?> leftClCyl,
+      Value<int?> leftClAxis,
+      Value<String?> leftClVa,
+      Value<int?> pdRight,
+      Value<int?> pdLeft,
+      Value<int?> pdTotal,
+      Value<String?> medicine,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+
+final class $$PrescriptionsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $PrescriptionsTable, PrescriptionRow> {
+  $$PrescriptionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $OrdersTable _orderIdTable(_$AppDatabase db) =>
+      db.orders.createAlias('prescriptions__order_id__orders__id');
+
+  $$OrdersTableProcessedTableManager get orderId {
+    final $_column = $_itemColumn<String>('order_id')!;
+
+    final manager = $$OrdersTableTableManager(
+      $_db,
+      $_db.orders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_orderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PrescriptionsTableFilterComposer
+    extends Composer<_$AppDatabase, $PrescriptionsTable> {
+  $$PrescriptionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get prescribedOn => $composableBuilder(
+    column: $table.prescribedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rightSph => $composableBuilder(
+    column: $table.rightSph,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rightCyl => $composableBuilder(
+    column: $table.rightCyl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rightAxis => $composableBuilder(
+    column: $table.rightAxis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rightVa => $composableBuilder(
+    column: $table.rightVa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rightNearVa => $composableBuilder(
+    column: $table.rightNearVa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rightAddition => $composableBuilder(
+    column: $table.rightAddition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rightClSph => $composableBuilder(
+    column: $table.rightClSph,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rightClCyl => $composableBuilder(
+    column: $table.rightClCyl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rightClAxis => $composableBuilder(
+    column: $table.rightClAxis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rightClVa => $composableBuilder(
+    column: $table.rightClVa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get leftSph => $composableBuilder(
+    column: $table.leftSph,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get leftCyl => $composableBuilder(
+    column: $table.leftCyl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get leftAxis => $composableBuilder(
+    column: $table.leftAxis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get leftVa => $composableBuilder(
+    column: $table.leftVa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get leftNearVa => $composableBuilder(
+    column: $table.leftNearVa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get leftAddition => $composableBuilder(
+    column: $table.leftAddition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get leftClSph => $composableBuilder(
+    column: $table.leftClSph,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get leftClCyl => $composableBuilder(
+    column: $table.leftClCyl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get leftClAxis => $composableBuilder(
+    column: $table.leftClAxis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get leftClVa => $composableBuilder(
+    column: $table.leftClVa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pdRight => $composableBuilder(
+    column: $table.pdRight,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pdLeft => $composableBuilder(
+    column: $table.pdLeft,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pdTotal => $composableBuilder(
+    column: $table.pdTotal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get medicine => $composableBuilder(
+    column: $table.medicine,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$OrdersTableFilterComposer get orderId {
+    final $$OrdersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.orderId,
+      referencedTable: $db.orders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OrdersTableFilterComposer(
+            $db: $db,
+            $table: $db.orders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PrescriptionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PrescriptionsTable> {
+  $$PrescriptionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get prescribedOn => $composableBuilder(
+    column: $table.prescribedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rightSph => $composableBuilder(
+    column: $table.rightSph,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rightCyl => $composableBuilder(
+    column: $table.rightCyl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rightAxis => $composableBuilder(
+    column: $table.rightAxis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rightVa => $composableBuilder(
+    column: $table.rightVa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rightNearVa => $composableBuilder(
+    column: $table.rightNearVa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rightAddition => $composableBuilder(
+    column: $table.rightAddition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rightClSph => $composableBuilder(
+    column: $table.rightClSph,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rightClCyl => $composableBuilder(
+    column: $table.rightClCyl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rightClAxis => $composableBuilder(
+    column: $table.rightClAxis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rightClVa => $composableBuilder(
+    column: $table.rightClVa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get leftSph => $composableBuilder(
+    column: $table.leftSph,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get leftCyl => $composableBuilder(
+    column: $table.leftCyl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get leftAxis => $composableBuilder(
+    column: $table.leftAxis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get leftVa => $composableBuilder(
+    column: $table.leftVa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get leftNearVa => $composableBuilder(
+    column: $table.leftNearVa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get leftAddition => $composableBuilder(
+    column: $table.leftAddition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get leftClSph => $composableBuilder(
+    column: $table.leftClSph,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get leftClCyl => $composableBuilder(
+    column: $table.leftClCyl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get leftClAxis => $composableBuilder(
+    column: $table.leftClAxis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get leftClVa => $composableBuilder(
+    column: $table.leftClVa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pdRight => $composableBuilder(
+    column: $table.pdRight,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pdLeft => $composableBuilder(
+    column: $table.pdLeft,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pdTotal => $composableBuilder(
+    column: $table.pdTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get medicine => $composableBuilder(
+    column: $table.medicine,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$OrdersTableOrderingComposer get orderId {
+    final $$OrdersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.orderId,
+      referencedTable: $db.orders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OrdersTableOrderingComposer(
+            $db: $db,
+            $table: $db.orders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PrescriptionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PrescriptionsTable> {
+  $$PrescriptionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get prescribedOn => $composableBuilder(
+    column: $table.prescribedOn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rightSph =>
+      $composableBuilder(column: $table.rightSph, builder: (column) => column);
+
+  GeneratedColumn<int> get rightCyl =>
+      $composableBuilder(column: $table.rightCyl, builder: (column) => column);
+
+  GeneratedColumn<int> get rightAxis =>
+      $composableBuilder(column: $table.rightAxis, builder: (column) => column);
+
+  GeneratedColumn<String> get rightVa =>
+      $composableBuilder(column: $table.rightVa, builder: (column) => column);
+
+  GeneratedColumn<String> get rightNearVa => $composableBuilder(
+    column: $table.rightNearVa,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rightAddition => $composableBuilder(
+    column: $table.rightAddition,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rightClSph => $composableBuilder(
+    column: $table.rightClSph,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rightClCyl => $composableBuilder(
+    column: $table.rightClCyl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rightClAxis => $composableBuilder(
+    column: $table.rightClAxis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rightClVa =>
+      $composableBuilder(column: $table.rightClVa, builder: (column) => column);
+
+  GeneratedColumn<int> get leftSph =>
+      $composableBuilder(column: $table.leftSph, builder: (column) => column);
+
+  GeneratedColumn<int> get leftCyl =>
+      $composableBuilder(column: $table.leftCyl, builder: (column) => column);
+
+  GeneratedColumn<int> get leftAxis =>
+      $composableBuilder(column: $table.leftAxis, builder: (column) => column);
+
+  GeneratedColumn<String> get leftVa =>
+      $composableBuilder(column: $table.leftVa, builder: (column) => column);
+
+  GeneratedColumn<String> get leftNearVa => $composableBuilder(
+    column: $table.leftNearVa,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get leftAddition => $composableBuilder(
+    column: $table.leftAddition,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get leftClSph =>
+      $composableBuilder(column: $table.leftClSph, builder: (column) => column);
+
+  GeneratedColumn<int> get leftClCyl =>
+      $composableBuilder(column: $table.leftClCyl, builder: (column) => column);
+
+  GeneratedColumn<int> get leftClAxis => $composableBuilder(
+    column: $table.leftClAxis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get leftClVa =>
+      $composableBuilder(column: $table.leftClVa, builder: (column) => column);
+
+  GeneratedColumn<int> get pdRight =>
+      $composableBuilder(column: $table.pdRight, builder: (column) => column);
+
+  GeneratedColumn<int> get pdLeft =>
+      $composableBuilder(column: $table.pdLeft, builder: (column) => column);
+
+  GeneratedColumn<int> get pdTotal =>
+      $composableBuilder(column: $table.pdTotal, builder: (column) => column);
+
+  GeneratedColumn<String> get medicine =>
+      $composableBuilder(column: $table.medicine, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$OrdersTableAnnotationComposer get orderId {
+    final $$OrdersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.orderId,
+      referencedTable: $db.orders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OrdersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.orders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PrescriptionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PrescriptionsTable,
+          PrescriptionRow,
+          $$PrescriptionsTableFilterComposer,
+          $$PrescriptionsTableOrderingComposer,
+          $$PrescriptionsTableAnnotationComposer,
+          $$PrescriptionsTableCreateCompanionBuilder,
+          $$PrescriptionsTableUpdateCompanionBuilder,
+          (PrescriptionRow, $$PrescriptionsTableReferences),
+          PrescriptionRow,
+          PrefetchHooks Function({bool orderId})
+        > {
+  $$PrescriptionsTableTableManager(_$AppDatabase db, $PrescriptionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrescriptionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrescriptionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PrescriptionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> orderId = const Value.absent(),
+                Value<DateTime> prescribedOn = const Value.absent(),
+                Value<int?> rightSph = const Value.absent(),
+                Value<int?> rightCyl = const Value.absent(),
+                Value<int?> rightAxis = const Value.absent(),
+                Value<String?> rightVa = const Value.absent(),
+                Value<String?> rightNearVa = const Value.absent(),
+                Value<int?> rightAddition = const Value.absent(),
+                Value<int?> rightClSph = const Value.absent(),
+                Value<int?> rightClCyl = const Value.absent(),
+                Value<int?> rightClAxis = const Value.absent(),
+                Value<String?> rightClVa = const Value.absent(),
+                Value<int?> leftSph = const Value.absent(),
+                Value<int?> leftCyl = const Value.absent(),
+                Value<int?> leftAxis = const Value.absent(),
+                Value<String?> leftVa = const Value.absent(),
+                Value<String?> leftNearVa = const Value.absent(),
+                Value<int?> leftAddition = const Value.absent(),
+                Value<int?> leftClSph = const Value.absent(),
+                Value<int?> leftClCyl = const Value.absent(),
+                Value<int?> leftClAxis = const Value.absent(),
+                Value<String?> leftClVa = const Value.absent(),
+                Value<int?> pdRight = const Value.absent(),
+                Value<int?> pdLeft = const Value.absent(),
+                Value<int?> pdTotal = const Value.absent(),
+                Value<String?> medicine = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrescriptionsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                orderId: orderId,
+                prescribedOn: prescribedOn,
+                rightSph: rightSph,
+                rightCyl: rightCyl,
+                rightAxis: rightAxis,
+                rightVa: rightVa,
+                rightNearVa: rightNearVa,
+                rightAddition: rightAddition,
+                rightClSph: rightClSph,
+                rightClCyl: rightClCyl,
+                rightClAxis: rightClAxis,
+                rightClVa: rightClVa,
+                leftSph: leftSph,
+                leftCyl: leftCyl,
+                leftAxis: leftAxis,
+                leftVa: leftVa,
+                leftNearVa: leftNearVa,
+                leftAddition: leftAddition,
+                leftClSph: leftClSph,
+                leftClCyl: leftClCyl,
+                leftClAxis: leftClAxis,
+                leftClVa: leftClVa,
+                pdRight: pdRight,
+                pdLeft: pdLeft,
+                pdTotal: pdTotal,
+                medicine: medicine,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String orderId,
+                required DateTime prescribedOn,
+                Value<int?> rightSph = const Value.absent(),
+                Value<int?> rightCyl = const Value.absent(),
+                Value<int?> rightAxis = const Value.absent(),
+                Value<String?> rightVa = const Value.absent(),
+                Value<String?> rightNearVa = const Value.absent(),
+                Value<int?> rightAddition = const Value.absent(),
+                Value<int?> rightClSph = const Value.absent(),
+                Value<int?> rightClCyl = const Value.absent(),
+                Value<int?> rightClAxis = const Value.absent(),
+                Value<String?> rightClVa = const Value.absent(),
+                Value<int?> leftSph = const Value.absent(),
+                Value<int?> leftCyl = const Value.absent(),
+                Value<int?> leftAxis = const Value.absent(),
+                Value<String?> leftVa = const Value.absent(),
+                Value<String?> leftNearVa = const Value.absent(),
+                Value<int?> leftAddition = const Value.absent(),
+                Value<int?> leftClSph = const Value.absent(),
+                Value<int?> leftClCyl = const Value.absent(),
+                Value<int?> leftClAxis = const Value.absent(),
+                Value<String?> leftClVa = const Value.absent(),
+                Value<int?> pdRight = const Value.absent(),
+                Value<int?> pdLeft = const Value.absent(),
+                Value<int?> pdTotal = const Value.absent(),
+                Value<String?> medicine = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrescriptionsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                orderId: orderId,
+                prescribedOn: prescribedOn,
+                rightSph: rightSph,
+                rightCyl: rightCyl,
+                rightAxis: rightAxis,
+                rightVa: rightVa,
+                rightNearVa: rightNearVa,
+                rightAddition: rightAddition,
+                rightClSph: rightClSph,
+                rightClCyl: rightClCyl,
+                rightClAxis: rightClAxis,
+                rightClVa: rightClVa,
+                leftSph: leftSph,
+                leftCyl: leftCyl,
+                leftAxis: leftAxis,
+                leftVa: leftVa,
+                leftNearVa: leftNearVa,
+                leftAddition: leftAddition,
+                leftClSph: leftClSph,
+                leftClCyl: leftClCyl,
+                leftClAxis: leftClAxis,
+                leftClVa: leftClVa,
+                pdRight: pdRight,
+                pdLeft: pdLeft,
+                pdTotal: pdTotal,
+                medicine: medicine,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PrescriptionsTable, PrescriptionRow>(table),
+                  $$PrescriptionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({orderId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (orderId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.orderId,
+                        referencedTable: $$PrescriptionsTableReferences
+                            ._orderIdTable(db),
+                        referencedColumn: $$PrescriptionsTableReferences
+                            ._orderIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PrescriptionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PrescriptionsTable,
+      PrescriptionRow,
+      $$PrescriptionsTableFilterComposer,
+      $$PrescriptionsTableOrderingComposer,
+      $$PrescriptionsTableAnnotationComposer,
+      $$PrescriptionsTableCreateCompanionBuilder,
+      $$PrescriptionsTableUpdateCompanionBuilder,
+      (PrescriptionRow, $$PrescriptionsTableReferences),
+      PrescriptionRow,
+      PrefetchHooks Function({bool orderId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5567,4 +8175,6 @@ class $AppDatabaseManager {
       $$OrdersTableTableManager(_db, _db.orders);
   $$PaymentsTableTableManager get payments =>
       $$PaymentsTableTableManager(_db, _db.payments);
+  $$PrescriptionsTableTableManager get prescriptions =>
+      $$PrescriptionsTableTableManager(_db, _db.prescriptions);
 }

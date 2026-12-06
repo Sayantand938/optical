@@ -1,5 +1,6 @@
 import '../../../core/core.dart';
 import 'order.dart';
+import 'prescription.dart';
 
 /// Operations take the acting [UserRole] so owner-only rules are enforced
 /// in one place, whatever UI calls them. Rule violations throw
@@ -15,6 +16,9 @@ abstract interface class OrderRepository {
   /// highest in use, or 1 for the first order.
   Future<int> nextNumber();
 
+  /// A non-empty [prescription] is stored with the order, in the same
+  /// transaction.
+  ///
   /// [number] is the shop's own order id. Left out, the order gets
   /// [nextNumber]. It must be a positive number no other order uses.
   Future<Order> create({
@@ -26,6 +30,7 @@ abstract interface class OrderRepository {
     required OrderStatus status,
     required int totalAmount,
     PaymentDraft? firstPayment,
+    Prescription? prescription,
     required String receivedBy,
   });
 

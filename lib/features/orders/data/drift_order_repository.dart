@@ -6,6 +6,8 @@ import '../../auth/auth.dart';
 import '../domain/order.dart';
 import '../domain/order_repository.dart';
 import '../domain/order_rules.dart';
+import '../domain/prescription.dart';
+import 'drift_prescription_repository.dart' show insertPrescription;
 
 class DriftOrderRepository implements OrderRepository {
   DriftOrderRepository(this._db, {DateTime Function()? clock})
@@ -170,6 +172,7 @@ ORDER BY o.number DESC''';
     required OrderStatus status,
     required int totalAmount,
     PaymentDraft? firstPayment,
+    Prescription? prescription,
     required String receivedBy,
   }) async {
     if (status == OrderStatus.cancelled) {
@@ -215,6 +218,9 @@ ORDER BY o.number DESC''';
           );
       if (firstPayment != null) {
         await _insertPayment(id, firstPayment, receivedBy);
+      }
+      if (prescription != null && !prescription.isEmpty) {
+        await insertPrescription(_db, id, prescription);
       }
       return _toOrder(row);
     });

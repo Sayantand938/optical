@@ -83,15 +83,60 @@ class PersonPage<T extends Person> extends ConsumerWidget {
     T? person,
   }) {
     final canArchive = ref.watch(permissionsProvider).canArchiveRecords;
+    final archiveButton = person != null && canArchive
+        ? () => _archive(context, ref, person)
+        : null;
+    if (isWideLayout(context)) {
+      // Same header as the profile page: back, title, then the action.
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
+      return Scaffold(
+        body: ContentWidth(
+          maxWidth: Sizes.desktopMax,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(32, 28, 32, 12),
+                child: Row(
+                  spacing: 14,
+                  children: [
+                    IconButton.outlined(
+                      tooltip: 'Back',
+                      onPressed: () => context.canPop()
+                          ? context.pop()
+                          : context.go(listRoute),
+                      icon: const Icon(Icons.arrow_back_rounded),
+                    ),
+                    Expanded(
+                      child: Text(title, style: theme.textTheme.titleLarge),
+                    ),
+                    if (archiveButton != null)
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          foregroundColor: scheme.error,
+                        ),
+                        onPressed: archiveButton,
+                        icon: const Icon(Icons.archive_outlined),
+                        label: const Text('Archive'),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(child: body),
+            ],
+          ),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
         actions: [
-          if (person != null && canArchive)
+          if (archiveButton != null)
             IconButton(
               tooltip: 'Archive',
               icon: const Icon(Icons.archive_outlined),
-              onPressed: () => _archive(context, ref, person),
+              onPressed: archiveButton,
             ),
         ],
       ),

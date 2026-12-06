@@ -1,13 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../config.dart';
 import '../domain_exception.dart';
 import '../theme.dart';
 import 'lens.dart';
 import 'motion.dart';
-import '../config.dart';
 
 /// Keeps list and form content readable on wide desktop windows.
 class ContentWidth extends StatelessWidget {
@@ -36,30 +35,11 @@ double listBottomInset(BuildContext context) =>
     ? Sizes.listInsetPhone
     : Sizes.listInsetDesktop;
 
-/// A rounded, softly shadowed card wrapping one list row (usually a
-/// [ListTile]). Rows fade in one after another when [index] is given.
-/// Space around every card in a list, so a custom row (one that is not a
-/// [ListCard], like an order tile) lines up with the rest.
+/// Space around every card in a list.
 const listCardMargin = EdgeInsets.symmetric(
   horizontal: Sizes.cardGutterX,
   vertical: Sizes.cardGutterY,
 );
-
-class ListCard extends StatelessWidget {
-  const ListCard({super.key, required this.child, this.color, this.index});
-  final Widget child;
-  final Color? color;
-  final int? index;
-
-  @override
-  Widget build(BuildContext context) {
-    final card = Padding(
-      padding: listCardMargin,
-      child: Card(color: color, child: child),
-    );
-    return index == null ? card : FadeSlideIn(index: index!, child: card);
-  }
-}
 
 /// Card decoration shared by tappable rows: squircle, hairline, soft shadow.
 ShapeDecoration cardDecoration(BuildContext context, {Color? color}) {
@@ -349,28 +329,6 @@ class ChoiceField<T> extends StatelessWidget {
         ? null
         : (v) => v == null ? '$label is required' : null,
     onChanged: onChanged,
-  );
-}
-
-class PhoneField extends StatelessWidget {
-  const PhoneField({
-    super.key,
-    required this.controller,
-    required this.label,
-    required this.validator,
-  });
-  final TextEditingController controller;
-  final String label;
-  final String? Function(String?) validator;
-
-  @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: controller,
-    decoration: InputDecoration(labelText: label, counterText: ''),
-    keyboardType: TextInputType.phone,
-    maxLength: 10,
-    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-    validator: validator,
   );
 }
 

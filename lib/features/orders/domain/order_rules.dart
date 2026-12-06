@@ -58,12 +58,6 @@ abstract final class OrderRules {
   static bool canTransition(OrderStatus from, OrderStatus to, UserRole role) =>
       transitionError(from, to, role) == null;
 
-  /// Statuses [role] can move an order to right now.
-  static List<OrderStatus> targets(OrderStatus from, UserRole role) => [
-    for (final s in OrderStatus.values)
-      if (canTransition(from, s, role)) s,
-  ];
-
   /// Editing dates and total. Cancelled is terminal; Delivered is Owner-only.
   static bool canEdit(OrderStatus status, UserRole role) {
     if (status == OrderStatus.cancelled) return false;
@@ -88,6 +82,12 @@ abstract final class OrderRules {
     if (!overdueStatuses.contains(o.status)) return false;
     return dateOnly(promised).isBefore(dateOnly(now));
   }
+
+  /// Error text if delivery on [at] would be before the order was placed.
+  static String? deliveredAtError(DateTime at, DateTime orderDate) =>
+      dateOnly(at).isBefore(dateOnly(orderDate))
+      ? 'The delivery date cannot be before the order date'
+      : null;
 
   /// Error text if [total] cannot hold [paid] already received, else null.
   static String? totalError(int total, int paid) {

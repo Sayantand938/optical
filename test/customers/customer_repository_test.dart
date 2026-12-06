@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:optical/core/database/database.dart';
 import 'package:optical/core/core.dart';
-import 'package:optical/features/customers/data/drift_customer_repository.dart';
+import 'package:optical/core/database/database.dart';
 import 'package:optical/features/customers/customers.dart';
+import 'package:optical/features/customers/data/drift_customer_repository.dart';
 
 import '../support/test_db.dart';
 
@@ -97,6 +97,24 @@ void main() {
       OrdersCompanion(deletedAt: Value(DateTime(2026, 1, 1))),
     );
     expect(await repo.watchOrderCounts().first, {'a': 2});
+  });
+
+  test('search treats % and _ literally', () async {
+    await repo.save(customer('a', 'Ravi Kumar', '9876543210'));
+    await repo.save(customer('b', 'Sita_Devi', '9000000001'));
+    expect((await repo.watchAll(query: '_').first).map((c) => c.id), ['b']);
+    expect(await repo.watchAll(query: '%').first, isEmpty);
+  });
+
+  test('watchById emits again after a save', () async {
+    await repo.save(customer('a', 'Ravi', '9876543210'));
+    final names = <String?>[];
+    final sub = repo.watchById('a').listen((c) => names.add(c?.fullName));
+    await pumpEventQueue();
+    await repo.save(customer('a', 'Ravi Kumar', '9876543210'));
+    await pumpEventQueue();
+    await sub.cancel();
+    expect(names, ['Ravi', 'Ravi Kumar']);
   });
 
   test('phone numbers are not unique', () async {

@@ -4,6 +4,7 @@ import '../../../core/core.dart';
 import '../../customers/customers.dart';
 import '../../orders/orders.dart';
 import 'person_profile_page.dart';
+import 'profile_stats.dart';
 
 String _date(DateTime? d) => d == null ? '—' : formatDate(d);
 

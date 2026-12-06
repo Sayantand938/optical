@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:optical/core/database/database.dart';
 import 'package:optical/core/core.dart';
+import 'package:optical/core/database/database.dart';
 import 'package:optical/features/auth/data/drift_user_repository.dart';
 import 'package:optical/features/auth/data/password_hasher.dart';
-import 'package:optical/features/customers/data/drift_customer_repository.dart';
 import 'package:optical/features/customers/customers.dart';
+import 'package:optical/features/customers/data/drift_customer_repository.dart';
 import 'package:optical/features/orders/data/drift_order_repository.dart';
 import 'package:optical/features/orders/orders.dart';
 
@@ -198,7 +198,7 @@ void main() {
       'only the owner adjusts delivered_at, and only when Delivered',
       () async {
         final o = await newOrder(status: OrderStatus.ready);
-        final earlier = DateTime(2026, 6, 8);
+        final earlier = DateTime(2026, 6, 12);
         await expectLater(
           repo.setDeliveredAt(o.id, earlier, UserRole.owner),
           throwsA(isA<DomainException>()),
@@ -215,6 +215,82 @@ void main() {
         );
       },
     );
+  });
+
+  group('integrity', () {
+    test('a delivery date before the order date is rejected', () async {
+      final o = await newOrder(status: OrderStatus.ready);
+      await repo.changeStatus(o.id, OrderStatus.delivered, UserRole.staff);
+      await expectLater(
+        repo.setDeliveredAt(o.id, DateTime(2026, 6, 9), UserRole.owner),
+        throwsA(isA<DomainException>()),
+      );
+    });
+
+    test('an archived order cannot be opened or changed', () async {
+      final o = await newOrder();
+      await (db.update(db.orders)..where((x) => x.id.equals(o.id))).write(
+        OrdersCompanion(deletedAt: Value(today)),
+      );
+      expect(await repo.watchDetail(o.id).first, isNull);
+      await expectLater(
+        repo.addPayment(o.id, pay(100), userId),
+        throwsA(isA<DomainException>()),
+      );
+    });
+
+    test('rejects a missing or archived customer', () async {
+      await expectLater(
+        newOrder(customerId: 'nobody'),
+        throwsA(isA<DomainException>()),
+      );
+      await DriftCustomerRepository(db).archive('c2', UserRole.owner);
+      await expectLater(
+        newOrder(customerId: 'c2'),
+        throwsA(isA<DomainException>()),
+      );
+      expect(await repo.watchList(const OrderFilter()).first, isEmpty);
+    });
+
+    test('a whole-number search lists the exact order first', () async {
+      for (final n in [10, 1, 100, 21]) {
+        await newOrder(number: n);
+      }
+      final found = await repo
+          .watchList(const OrderFilter(query: '1'))
+          .first
+          .then((l) => l.map((i) => i.order.number).toList());
+      expect(found, [1, 100, 21, 10]);
+    });
+
+    test('a detail stream ignores writes to other orders', () async {
+      final a = await newOrder();
+      final b = await newOrder();
+      var emissions = 0;
+      final sub = repo.watchDetail(a.id).listen((_) => emissions++);
+      await pumpEventQueue();
+      await repo.addPayment(b.id, pay(100), userId);
+      await pumpEventQueue();
+      expect(emissions, 1);
+      await repo.addPayment(a.id, pay(100), userId);
+      await pumpEventQueue();
+      expect(emissions, 2);
+      await sub.cancel();
+    });
+
+    test('rejects a missing consultant', () async {
+      await expectLater(
+        repo.create(
+          customerId: 'c1',
+          consultantId: 'nobody',
+          orderDate: today,
+          status: OrderStatus.ordered,
+          totalAmount: 1000,
+          receivedBy: userId,
+        ),
+        throwsA(isA<DomainException>()),
+      );
+    });
   });
 
   group('payments', () {

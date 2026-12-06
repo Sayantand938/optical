@@ -41,6 +41,10 @@ class _FakeCustomers extends Fake implements CustomerRepository {
   @override
   Future<Customer?> getById(String id) async =>
       all.where((c) => c.id == id).firstOrNull;
+
+  @override
+  Stream<Customer?> watchById(String id) =>
+      Stream.value(all.where((c) => c.id == id).firstOrNull);
 }
 
 class _FakeConsultants extends Fake implements ConsultantRepository {
@@ -50,6 +54,9 @@ class _FakeConsultants extends Fake implements ConsultantRepository {
 
   @override
   Future<Consultant?> getById(String id) async => null;
+
+  @override
+  Stream<Consultant?> watchById(String id) => Stream.value(null);
 }
 
 class _FakeOrders extends Fake implements OrderRepository {

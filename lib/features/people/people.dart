@@ -4,6 +4,7 @@ library;
 
 export 'domain/person.dart';
 export 'domain/person_filter.dart';
+export 'ui/choice_tile.dart';
 export 'ui/people_list_page.dart';
 export 'ui/people_wide.dart';
 export 'ui/person_filter_button.dart';

@@ -12,6 +12,9 @@ abstract interface class CustomerRepository {
   /// Includes archived customers so old orders can still show the name.
   Future<Customer?> getById(String id);
 
+  /// Like [getById], but emits again whenever the record changes.
+  Stream<Customer?> watchById(String id);
+
   /// Inserts or updates by `id`.
   Future<void> save(Customer customer);
 

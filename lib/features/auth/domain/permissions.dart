@@ -18,8 +18,5 @@ class Permissions {
   bool get canEditShopDetails => _owner;
   bool get canViewRevenue => _owner;
 
-  bool get canEditPeople => true; // customers and consultants
-  bool get canCreateOrders => true;
   bool get canRecordPayments => true;
-  bool get canAdvanceStatus => true;
 }

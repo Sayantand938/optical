@@ -131,11 +131,10 @@ class _ShopDetailsSectionState extends ConsumerState<ShopDetailsSection>
       onChanged: () => setState(() => _emailError = null),
     );
 
-    return Column(
+    final form = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        _ShopPreview(details: typed),
         FieldTile(
           icon: Icons.storefront_outlined,
           label: 'Shop name',
@@ -154,7 +153,7 @@ class _ShopDetailsSectionState extends ConsumerState<ShopDetailsSection>
           maxLines: 4,
         ),
         LayoutBuilder(
-          builder: (context, box) => box.maxWidth >= 560
+          builder: (context, box) => box.maxWidth >= Breakpoints.twoFields
               // Side by side when there is room, stacked on a phone.
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,6 +206,25 @@ class _ShopDetailsSectionState extends ConsumerState<ShopDetailsSection>
             ),
           ),
       ],
+    );
+
+    final preview = _ShopPreview(details: typed);
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= Breakpoints.sideBySide
+          // Preview beside the form when there is room, above it on a phone.
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 16,
+              children: [
+                Expanded(flex: 4, child: preview),
+                Expanded(flex: 6, child: form),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [preview, form],
+            ),
     );
   }
 }

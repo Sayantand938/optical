@@ -69,6 +69,12 @@ abstract final class Breakpoints {
   /// orders table needs about 815 (its column minimums plus padding).
   static const wideContent = 820.0;
 
+  /// Width at or above which the shop-details preview sits beside the form.
+  static const sideBySide = 760.0;
+
+  /// Width at or above which a phone and an email field share a row.
+  static const twoFields = 560.0;
+
   /// At or above: sign-in screens put the brand panel beside the form.
   static const authSplit = 900.0;
 }
@@ -93,17 +99,12 @@ abstract final class Sizes {
   /// row it shows, so this bounds the cost of a long list.
   static const tablePageRows = 50;
 
-  /// Width of the right-hand column on the order page.
-  static const detailSide = 360.0;
-
   /// Width of the live summary beside the order wizard.
   static const wizardSummary = 380.0;
 
   /// Space around a list card: left and right, top and bottom.
   static const cardGutterX = 16.0;
   static const cardGutterY = 5.0;
-
-  static const wideSearch = 420.0;
 
   /// Side of the square add button beside a toolbar search box.
   static const toolbarButton = 48.0;

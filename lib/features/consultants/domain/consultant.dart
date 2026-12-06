@@ -14,4 +14,7 @@ class Consultant extends Person {
   });
 
   final ConsultantRole role;
+
+  @override
+  List<Object?> get props => [...super.props, role];
 }

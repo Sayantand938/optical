@@ -1,17 +1,19 @@
 import 'package:drift/drift.dart';
 
-import '../../../core/database/database.dart';
 import '../../../core/core.dart';
+import '../../../core/database/database.dart';
 import '../domain/app_user.dart';
 import '../domain/permissions.dart';
 import '../domain/user_repository.dart';
 import 'password_hasher.dart';
 
 class DriftUserRepository implements UserRepository {
-  DriftUserRepository(this._db, this._hasher);
+  DriftUserRepository(this._db, this._hasher, {DateTime Function()? clock})
+    : _now = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final PasswordHasher _hasher;
+  final DateTime Function() _now;
 
   static String _normalize(String username) => username.trim().toLowerCase();
 
@@ -86,6 +88,12 @@ class DriftUserRepository implements UserRepository {
   }
 
   @override
+  Stream<AppUser?> watchById(String id) =>
+      (_db.select(_db.users)..where((u) => u.id.equals(id)))
+          .watchSingleOrNull()
+          .map((r) => r == null ? null : _toUser(r));
+
+  @override
   Stream<List<AppUser>> watchAll() {
     final q = _db.select(_db.users)
       ..orderBy([
@@ -103,10 +111,7 @@ class DriftUserRepository implements UserRepository {
     _requireOwner(actingRole);
     final hash = await _hasher.hash(newPassword);
     await (_db.update(_db.users)..where((u) => u.id.equals(userId))).write(
-      UsersCompanion(
-        passwordHash: Value(hash),
-        updatedAt: Value(DateTime.now()),
-      ),
+      UsersCompanion(passwordHash: Value(hash), updatedAt: Value(_now())),
     );
   }
 
@@ -139,7 +144,7 @@ class DriftUserRepository implements UserRepository {
       }
     }
     await (_db.update(_db.users)..where((u) => u.id.equals(userId))).write(
-      UsersCompanion(isActive: Value(active), updatedAt: Value(DateTime.now())),
+      UsersCompanion(isActive: Value(active), updatedAt: Value(_now())),
     );
   }
 }

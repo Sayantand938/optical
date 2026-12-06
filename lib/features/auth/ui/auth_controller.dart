@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/core.dart';
@@ -26,15 +28,21 @@ final permissionsProvider = Provider<Permissions>(
 );
 
 class AuthController extends AsyncNotifier<AuthState> {
+  StreamSubscription<AppUser?>? _watch;
+
   @override
   Future<AuthState> build() async {
+    ref.onDispose(_stopWatching);
     final users = ref.read(userRepositoryProvider);
     final store = ref.read(sessionStoreProvider);
     if (!await users.hasOwner()) return const AuthState.needsSetup();
     final id = store.read();
     if (id != null) {
       final user = await users.getById(id);
-      if (user != null && user.isActive) return AuthState.loggedIn(user);
+      if (user != null && user.isActive) {
+        _startWatching(user);
+        return AuthState.loggedIn(user);
+      }
       await store.clear();
     }
     return const AuthState.loggedOut();
@@ -71,12 +79,36 @@ class AuthController extends AsyncNotifier<AuthState> {
   }
 
   Future<void> logout() async {
+    _stopWatching();
     await ref.read(sessionStoreProvider).clear();
     state = const AsyncData(AuthState.loggedOut());
   }
 
   Future<void> _signIn(AppUser user) async {
     await ref.read(sessionStoreProvider).write(user.id);
+    _startWatching(user);
     state = AsyncData(AuthState.loggedIn(user));
+  }
+
+  /// Follows the signed-in account, so deactivating or editing it (from
+  /// another window, or by the Owner) takes effect without a restart.
+  void _startWatching(AppUser user) {
+    _stopWatching();
+    _watch = ref.read(userRepositoryProvider).watchById(user.id).listen((
+      fresh,
+    ) {
+      if (fresh == null || !fresh.isActive) {
+        unawaited(logout());
+      } else if (fresh.role != user.role ||
+          fresh.displayName != user.displayName) {
+        user = fresh;
+        state = AsyncData(AuthState.loggedIn(fresh));
+      }
+    });
+  }
+
+  void _stopWatching() {
+    unawaited(_watch?.cancel());
+    _watch = null;
   }
 }

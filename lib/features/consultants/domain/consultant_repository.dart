@@ -2,7 +2,7 @@ import '../../../core/core.dart';
 import 'consultant.dart';
 
 abstract interface class ConsultantRepository {
-  /// Active (non-archived) consultants, matching [query] against the name.
+  /// Active (non-archived) consultants, matching [query] against name or phone.
   Stream<List<Consultant>> watchAll({String query = ''});
 
   /// Orders per consultant id, archived orders excluded. Consultants with none
@@ -11,6 +11,9 @@ abstract interface class ConsultantRepository {
 
   /// Includes archived consultants so old orders can still show the name.
   Future<Consultant?> getById(String id);
+
+  /// Like [getById], but emits again whenever the record changes.
+  Stream<Consultant?> watchById(String id);
 
   /// Inserts or updates by `id`.
   Future<void> save(Consultant consultant);

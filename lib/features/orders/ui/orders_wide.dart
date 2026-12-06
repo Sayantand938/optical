@@ -38,7 +38,7 @@ class WideOrdersView extends ConsumerWidget {
     final all = ref.watch(orderListProvider(const OrderFilter())).value;
     final shown = ref.watch(orderListProvider(filter));
     final perms = ref.watch(permissionsProvider);
-    final now = DateTime.now();
+    final now = ref.watch(todayProvider);
     final summary = OrderSummary.of(all ?? const [], now);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;

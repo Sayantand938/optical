@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'auth_controller.dart';
 import '../../../core/core.dart';
+import 'auth_controller.dart';
 
 /// App bar action showing who is logged in, with a logout entry.
 class AccountMenuButton extends ConsumerWidget {

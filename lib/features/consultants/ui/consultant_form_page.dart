@@ -85,12 +85,15 @@ class _ConsultantFormState extends ConsumerState<ConsultantForm>
     controller: _person,
     busy: busy,
     onSave: _save,
-    extra: ChoiceField<ConsultantRole>(
+    noun: 'consultant',
+    detail: _role?.label,
+    extra: ChoiceTile<ConsultantRole>(
+      icon: Icons.medical_services_outlined,
       label: 'Role',
       values: ConsultantRole.values,
       labelOf: (r) => r.label,
       value: _role,
-      onChanged: (v) => _role = v,
+      onChanged: (v) => setState(() => _role = v),
     ),
   );
 }

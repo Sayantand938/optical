@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:optical/core/database/database.dart';
 import 'package:optical/core/core.dart';
+import 'package:optical/core/database/database.dart';
 import 'package:optical/features/auth/data/drift_user_repository.dart';
 import 'package:optical/features/auth/data/password_hasher.dart';
-import 'package:optical/features/backup/data/drift_backup_service.dart';
 import 'package:optical/features/backup/backup.dart';
+import 'package:optical/features/backup/data/drift_backup_service.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
@@ -98,6 +98,23 @@ void main() {
     );
     expect(await env.usernames(safety), ['alice', 'bob']);
     await safety.close();
+  });
+
+  test('a backup from before prescriptions existed restores and gains the '
+      'table', () async {
+    await env.addUser('alice');
+    final snap = await env.service.createSnapshot();
+    final raw = sqlite.sqlite3.open(snap.path);
+    raw.execute('DROP TABLE prescriptions');
+    raw.close();
+
+    await env.service.restoreFrom(snap.path);
+    await env.db.close();
+
+    final reopened = AppDatabase(NativeDatabase(env.file));
+    expect(await env.usernames(reopened), ['alice']);
+    expect(await reopened.select(reopened.prescriptions).get(), isEmpty);
+    await reopened.close();
   });
 
   /// Expects the restore to fail and leave the live data untouched.

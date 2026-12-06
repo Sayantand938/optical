@@ -1,9 +1,9 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/ui/ui.dart';
 import '../../../core/core.dart';
+import '../../../core/ui/ui.dart';
 import '../../../dev/dev_seed.dart';
 import 'auth_controller.dart';
 import 'auth_layout.dart';

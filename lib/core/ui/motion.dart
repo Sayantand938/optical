@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme.dart';
 import '../config.dart';
+import '../theme.dart';
 
 /// Whether the system asks for less motion. Every animation should check it.
 bool reduceMotion(BuildContext context) =>
@@ -113,7 +115,7 @@ class _PressableState extends State<Pressable> {
   bool _focus = false;
 
   void _activate() {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     widget.onTap?.call();
   }
 

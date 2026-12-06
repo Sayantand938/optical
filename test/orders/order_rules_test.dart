@@ -106,7 +106,12 @@ void main() {
 
     test('cancelled is terminal for everyone', () {
       for (final role in UserRole.values) {
-        expect(OrderRules.targets(OrderStatus.cancelled, role), isEmpty);
+        for (final to in OrderStatus.values) {
+          expect(
+            OrderRules.canTransition(OrderStatus.cancelled, to, role),
+            isFalse,
+          );
+        }
       }
     });
 
@@ -138,10 +143,12 @@ void main() {
     });
 
     test('delivered is read-only for staff', () {
-      expect(
-        OrderRules.targets(OrderStatus.delivered, UserRole.staff),
-        isEmpty,
-      );
+      for (final to in OrderStatus.values) {
+        expect(
+          OrderRules.canTransition(OrderStatus.delivered, to, UserRole.staff),
+          isFalse,
+        );
+      }
     });
 
     test('next and previous follow the chain', () {

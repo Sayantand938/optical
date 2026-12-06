@@ -20,6 +20,9 @@ abstract interface class UserRepository {
   /// Includes deactivated users, so old records can still show their name.
   Future<AppUser?> getById(String id);
 
+  /// Like [getById], but emits again whenever the account changes.
+  Stream<AppUser?> watchById(String id);
+
   Stream<List<AppUser>> watchAll();
 
   /// Owner-only.

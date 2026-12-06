@@ -15,7 +15,7 @@ final consultantOrderCountsProvider =
       (ref) => ref.watch(consultantRepositoryProvider).watchOrderCounts(),
     );
 
-final consultantByIdProvider = FutureProvider.autoDispose
+final consultantByIdProvider = StreamProvider.autoDispose
     .family<Consultant?, String>(
-      (ref, id) => ref.watch(consultantRepositoryProvider).getById(id),
+      (ref, id) => ref.watch(consultantRepositoryProvider).watchById(id),
     );

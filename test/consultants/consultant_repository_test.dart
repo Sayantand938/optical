@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:optical/core/database/database.dart';
 import 'package:optical/core/core.dart';
-import 'package:optical/features/consultants/data/drift_consultant_repository.dart';
+import 'package:optical/core/database/database.dart';
 import 'package:optical/features/consultants/consultants.dart';
-import 'package:optical/features/customers/data/drift_customer_repository.dart';
+import 'package:optical/features/consultants/data/drift_consultant_repository.dart';
 import 'package:optical/features/customers/customers.dart';
+import 'package:optical/features/customers/data/drift_customer_repository.dart';
 
 import '../support/test_db.dart';
 
@@ -28,7 +28,7 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('save, update and search by name only', () async {
+  test('save, update and search by name or phone', () async {
     await repo.save(consultant('a', 'Meera Rao', ConsultantRole.optometrist));
     await repo.save(
       consultant('b', 'Anil Shah', ConsultantRole.ophthalmologist),
@@ -38,8 +38,7 @@ void main() {
       (await repo.watchAll(query: 'meera').first).single.fullName,
       'Meera R',
     );
-    // phone is not searched for consultants
-    expect(await repo.watchAll(query: '9876').first, isEmpty);
+    expect(await repo.watchAll(query: '9876').first, hasLength(2));
     expect((await repo.getById('b'))?.role, ConsultantRole.ophthalmologist);
   });
 
@@ -104,4 +103,23 @@ void main() {
       expect(await repo.watchOrderCounts().first, {'a': 2});
     },
   );
+
+  test('search matches phone and treats % and _ literally', () async {
+    await repo.save(consultant('a', 'Meera Iyer', ConsultantRole.optometrist));
+    await repo.save(consultant('b', 'Dev_Rao', ConsultantRole.optometrist));
+    expect((await repo.watchAll(query: '98765').first), hasLength(2));
+    expect((await repo.watchAll(query: '_').first).map((c) => c.id), ['b']);
+    expect(await repo.watchAll(query: '%').first, isEmpty);
+  });
+
+  test('watchById emits again after a save', () async {
+    await repo.save(consultant('a', 'Meera', ConsultantRole.optometrist));
+    final names = <String?>[];
+    final sub = repo.watchById('a').listen((c) => names.add(c?.fullName));
+    await pumpEventQueue();
+    await repo.save(consultant('a', 'Meera Iyer', ConsultantRole.optometrist));
+    await pumpEventQueue();
+    await sub.cancel();
+    expect(names, ['Meera', 'Meera Iyer']);
+  });
 }

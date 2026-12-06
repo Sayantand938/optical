@@ -21,6 +21,7 @@ class CustomersPage extends StatelessWidget {
     detailOptions: [for (final v in AgeGroup.values) v.label],
     detailOf: (c) => c.ageGroup.label,
     subtitleOf: (c) => '${c.phone1} · ${c.ageGroup.label}',
+    watchOrderCounts: (ref) => ref.watch(customerOrderCountsProvider),
     wide: (query, onQuery, filter, onFilter) => WidePeopleView<Customer>(
       title: 'Customers',
       noun: 'customer',

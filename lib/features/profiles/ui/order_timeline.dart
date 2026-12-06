@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,7 @@ final _month = DateFormat(FormatConfig.monthYearPattern);
 /// opens the order. [counterpart] names who is on the other side of the
 /// order (the consultant on a customer's page, the customer on a
 /// consultant's).
-class OrderTimeline extends StatefulWidget {
+class OrderTimeline extends ConsumerStatefulWidget {
   const OrderTimeline({
     super.key,
     required this.items,
@@ -24,10 +25,10 @@ class OrderTimeline extends StatefulWidget {
   final String? Function(OrderListItem item) counterpart;
 
   @override
-  State<OrderTimeline> createState() => _OrderTimelineState();
+  ConsumerState<OrderTimeline> createState() => _OrderTimelineState();
 }
 
-class _OrderTimelineState extends State<OrderTimeline> {
+class _OrderTimelineState extends ConsumerState<OrderTimeline> {
   int _shown = Sizes.tablePageRows;
 
   @override
@@ -35,7 +36,7 @@ class _OrderTimelineState extends State<OrderTimeline> {
     final all = widget.items;
     final items = all.length <= _shown ? all : all.sublist(0, _shown);
     final hidden = all.length - items.length;
-    final now = DateTime.now();
+    final now = ref.watch(todayProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

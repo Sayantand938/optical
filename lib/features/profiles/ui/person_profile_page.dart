@@ -448,11 +448,15 @@ class _ProfileHero extends StatelessWidget {
     final theme = Theme.of(context);
     final oc = context.oc;
     final fields = <(IconData, String, String)>[
+      // Phone and gender are always shown, side by side on the first row.
       (Icons.phone_outlined, 'Phone', person.phone1),
+      (
+        Icons.person_outline_rounded,
+        'Gender',
+        person.gender?.label ?? 'Not set',
+      ),
       if (person.phone2 != null && person.phone2!.isNotEmpty)
         (Icons.phone_forwarded_outlined, 'Alternate phone', person.phone2!),
-      if (person.gender != null)
-        (Icons.person_outline_rounded, 'Gender', person.gender!.label),
       if (person.address != null && person.address!.isNotEmpty)
         (Icons.location_on_outlined, 'Address', person.address!),
     ];

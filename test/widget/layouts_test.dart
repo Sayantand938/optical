@@ -258,6 +258,10 @@ void main() {
         expect(find.text('Order history'), findsOneWidget);
         expect(find.text('ORD-0001'), findsOneWidget);
         expect(find.text('Total billed'), findsOneWidget);
+        // Phone and gender are always on the identity tile.
+        expect(find.text('Phone'), findsOneWidget);
+        expect(find.text('Gender'), findsOneWidget);
+        expect(find.text('Not set'), findsWidgets);
         // Edit and Delete sit under the kebab menu.
         await tester.tap(find.byTooltip('More'));
         await tester.pumpAndSettle();
@@ -276,6 +280,8 @@ void main() {
         expect(find.textContaining('Meera Iyer'), findsWidgets);
         expect(find.text('Order history'), findsOneWidget);
         expect(find.text('Customers'), findsOneWidget);
+        expect(find.text('Phone'), findsOneWidget);
+        expect(find.text('Gender'), findsOneWidget);
       });
 
       for (final id in ['o1', 'o2', 'o4', 'o5']) {

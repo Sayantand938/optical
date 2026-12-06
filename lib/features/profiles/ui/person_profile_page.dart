@@ -357,8 +357,8 @@ class _History<T extends Person> extends StatelessWidget {
 }
 
 /// Stat tiles in rows of two. On wide screens the rows fill the height they
-/// are given and pair a wide tile with a narrow one (the bento look), the
-/// wide one going to the tile with more text;
+/// are given and pair a wide tile with a narrow one, the wide slot alternating
+/// by row (the bento look);
 /// on phones they are equal and as tall as their content.
 /// How much a tile has to show: its value and hint, and a progress bar
 /// (counted as a few characters).
@@ -367,12 +367,15 @@ int _weight(ProfileStat s) =>
     s.hint.length +
     (s.progress == null ? 0 : 8);
 
-/// Widths for a pair of tiles: the one with more to say gets the wider
-/// slot. When they weigh about the same, the wide slot alternates by row.
-List<int> _flexes(List<ProfileStat> pair, {required bool alternate}) {
+/// Puts the tile with more to show in the wide slot of its row. The wide
+/// slot always alternates (left, then right), so the edges between columns
+/// never line up from one row to the next; that stagger is the bento look.
+/// Tiles that weigh about the same keep their order.
+List<ProfileStat> _arranged(List<ProfileStat> pair, {required bool wideLeft}) {
   final diff = _weight(pair[0]) - _weight(pair[1]);
-  if (diff.abs() <= 2) return alternate ? [3, 2] : [2, 3];
-  return diff > 0 ? [3, 2] : [2, 3];
+  if (diff.abs() <= 2) return pair;
+  final firstIsHeavier = diff > 0;
+  return firstIsHeavier == wideLeft ? pair : pair.reversed.toList();
 }
 
 class _StatBento extends StatelessWidget {
@@ -403,9 +406,11 @@ class _StatBento extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = <Widget>[];
     for (var i = 0; i < stats.length; i += 2) {
-      final pair = stats.sublist(i, (i + 2).clamp(0, stats.length));
+      final wideLeft = (i ~/ 2).isEven;
+      var pair = stats.sublist(i, (i + 2).clamp(0, stats.length));
+      if (wide && pair.length == 2) pair = _arranged(pair, wideLeft: wideLeft);
       final flexes = wide && pair.length == 2
-          ? _flexes(pair, alternate: (i ~/ 2).isEven)
+          ? (wideLeft ? [3, 2] : [2, 3])
           : [1, 1];
       final row = Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,

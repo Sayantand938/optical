@@ -31,6 +31,9 @@ abstract final class StorageKeys {
   static const settingsPalette = 'settings_palette';
   static const settingsMode = 'settings_mode';
 
+  /// The shop's name, contact details and so on, as one JSON string.
+  static const shopDetails = 'shop_details';
+
   /// The unfinished new-order form, so leaving the wizard loses nothing.
   static const orderDraft = 'order_draft';
 }
@@ -145,6 +148,13 @@ abstract final class Timings {
 
   /// Numbers counting up.
   static const count = Duration(milliseconds: 900);
+
+  /// The splash screen is shown at least this long when the app opens (the
+  /// shortened one is for people who asked for reduced motion), and its
+  /// contents animate in over [splashIntro].
+  static const splash = Duration(milliseconds: 1800);
+  static const splashReduced = Duration(milliseconds: 500);
+  static const splashIntro = Duration(milliseconds: 1100);
 
   /// One sweep of a loading placeholder.
   static const shimmer = Duration(milliseconds: 1400);

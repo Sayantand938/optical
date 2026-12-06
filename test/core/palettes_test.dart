@@ -17,9 +17,9 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
-  test('there are six themes with unique ids', () {
-    expect(appPalettes, hasLength(6));
-    expect(appPalettes.map((p) => p.id).toSet(), hasLength(6));
+  test('there are ten themes with unique ids', () {
+    expect(appPalettes, hasLength(10));
+    expect(appPalettes.map((p) => p.id).toSet(), hasLength(10));
   });
 
   test('unknown or missing ids fall back to the default theme', () {

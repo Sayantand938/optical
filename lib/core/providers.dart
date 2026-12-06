@@ -18,6 +18,17 @@ import '../features/orders/orders.dart';
 import 'database/app_database.dart';
 import 'database/database_location.dart';
 
+/// False until the splash screen has been up for its minimum time. The
+/// router keeps the app on `/splash` until then, even if sign-in is ready.
+final splashDoneProvider = NotifierProvider<SplashDone, bool>(SplashDone.new);
+
+class SplashDone extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void finish() => state = true;
+}
+
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
   ref.onDispose(db.close);

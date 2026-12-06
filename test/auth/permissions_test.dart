@@ -12,6 +12,7 @@ void main() {
     expect(p.canEditDeliveredOrder, isTrue);
     expect(p.canAdjustDeliveredAt, isTrue);
     expect(p.canBackupRestore, isTrue);
+    expect(p.canEditShopDetails, isTrue);
     expect(p.canViewRevenue, isTrue);
   });
 
@@ -24,6 +25,7 @@ void main() {
     expect(p.canEditDeliveredOrder, isFalse);
     expect(p.canAdjustDeliveredAt, isFalse);
     expect(p.canBackupRestore, isFalse);
+    expect(p.canEditShopDetails, isFalse);
     expect(p.canViewRevenue, isFalse);
   });
 

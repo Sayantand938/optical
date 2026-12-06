@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
 import '../../../core/ui/ui.dart';
 import '../../consultants/consultants.dart';
 import '../../customers/customers.dart';
+import '../domain/order.dart';
 import 'status_visuals.dart';
 
 /// Everything the wizard has collected so far. The summary beside it and the
@@ -15,6 +17,7 @@ class WizardDraft {
     required this.orderDate,
     required this.promisedDate,
     required this.status,
+    required this.orderNumber,
     required this.total,
     required this.paid,
     required this.method,
@@ -26,6 +29,9 @@ class WizardDraft {
   final DateTime orderDate;
   final DateTime? promisedDate;
   final OrderStatus status;
+
+  /// The shop order id typed, or null while blank or not a number.
+  final int? orderNumber;
 
   /// Paise; 0 until a valid total is typed.
   final int total;
@@ -213,6 +219,43 @@ class WizardBottomBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The shop's own order id, typed in a tile that matches [WizardDateTile].
+/// [hint] shows while it is blank.
+class WizardNumberTile extends StatelessWidget {
+  const WizardNumberTile({
+    super.key,
+    required this.label,
+    required this.controller,
+    required this.onChanged,
+    this.hint,
+    this.helper,
+    this.errorText,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final VoidCallback onChanged;
+  final String? hint;
+  final String? helper;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) => FieldTile(
+    icon: Icons.tag,
+    label: label,
+    controller: controller,
+    onChanged: onChanged,
+    hint: hint,
+    helper: helper,
+    errorText: errorText,
+    keyboardType: TextInputType.number,
+    inputFormatters: [
+      FilteringTextInputFormatter.digitsOnly,
+      LengthLimitingTextInputFormatter(9),
+    ],
+  );
 }
 
 /// A date you tap to change: icon, label, value, and a clear button when the
@@ -429,6 +472,13 @@ class WizardSummaryPanel extends StatelessWidget {
             'Consultant',
             draft.consultant?.displayName,
           ),
+          row(
+            Icons.tag,
+            'Order ID',
+            draft.orderNumber == null
+                ? null
+                : formatOrderNumber(draft.orderNumber!),
+          ),
           row(Icons.event_outlined, 'Order date', formatDate(draft.orderDate)),
           row(
             Icons.event_available_outlined,
@@ -533,6 +583,11 @@ class WizardReview extends StatelessWidget {
                 customer.phone1,
                 style: theme.textTheme.bodySmall?.copyWith(color: muted),
               ),
+              if (draft.orderNumber != null)
+                Text(
+                  'Order ${formatOrderNumber(draft.orderNumber!)}',
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
             ],
           ),
           Column(

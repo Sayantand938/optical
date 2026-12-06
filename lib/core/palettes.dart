@@ -264,8 +264,151 @@ const _sage = AppPalette(
   ),
 );
 
+const _ocean = AppPalette(
+  id: 'ocean',
+  name: 'Ocean',
+  tagline: 'Clear and open',
+  seed: Color(0xFF1B6A94),
+  light: PaletteTones(
+    primary: Color(0xFF1B6A94),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryContainer: Color(0xFFD2E8F4),
+    onPrimaryContainer: Color(0xFF0C3A52),
+    paper: Color(0xFFEEF3F6),
+    card: Color(0xFFFFFFFF),
+    ink: Color(0xFF121C22),
+    outline: Color(0xFFD9E3E9),
+    heroA: Color(0xFF0F2A3B),
+    heroB: Color(0xFF1F6A94),
+    glint: Color(0xFF8FE0FF),
+  ),
+  dark: PaletteTones(
+    primary: Color(0xFF8CCBEE),
+    onPrimary: Color(0xFF072B40),
+    primaryContainer: Color(0xFF1F4A66),
+    onPrimaryContainer: Color(0xFFD0EAF8),
+    paper: Color(0xFF0B1115),
+    card: Color(0xFF111A20),
+    ink: Color(0xFFE6EFF4),
+    outline: Color(0xFF22313A),
+    heroA: Color(0xFF11304A),
+    heroB: Color(0xFF1F6A94),
+    glint: Color(0xFF8FE0FF),
+  ),
+);
+
+const _ruby = AppPalette(
+  id: 'ruby',
+  name: 'Ruby',
+  tagline: 'Bold and warm',
+  seed: Color(0xFF9B2C3F),
+  light: PaletteTones(
+    primary: Color(0xFF9B2C3F),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryContainer: Color(0xFFF6D9DD),
+    onPrimaryContainer: Color(0xFF5A1020),
+    paper: Color(0xFFF6F0F0),
+    card: Color(0xFFFFFFFF),
+    ink: Color(0xFF241416),
+    outline: Color(0xFFE9DADC),
+    heroA: Color(0xFF3A0F1A),
+    heroB: Color(0xFF9B2C3F),
+    glint: Color(0xFFFFA8B4),
+  ),
+  dark: PaletteTones(
+    primary: Color(0xFFF2A0AC),
+    onPrimary: Color(0xFF4A0E1A),
+    primaryContainer: Color(0xFF6A2030),
+    onPrimaryContainer: Color(0xFFF8D8DC),
+    paper: Color(0xFF140B0C),
+    card: Color(0xFF1C1112),
+    ink: Color(0xFFF3E8E9),
+    outline: Color(0xFF36232A),
+    heroA: Color(0xFF3A0F1A),
+    heroB: Color(0xFF9B2C3F),
+    glint: Color(0xFFFFA8B4),
+  ),
+);
+
+const _amber = AppPalette(
+  id: 'amber',
+  name: 'Amber',
+  tagline: 'Golden and friendly',
+  seed: Color(0xFF8A5A00),
+  light: PaletteTones(
+    primary: Color(0xFF8A5A00),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryContainer: Color(0xFFF8E4B8),
+    onPrimaryContainer: Color(0xFF4A3000),
+    paper: Color(0xFFF7F2E6),
+    card: Color(0xFFFFFFFF),
+    ink: Color(0xFF22190A),
+    outline: Color(0xFFEADFC6),
+    heroA: Color(0xFF3A2700),
+    heroB: Color(0xFF8A5A00),
+    glint: Color(0xFFFFD866),
+  ),
+  dark: PaletteTones(
+    primary: Color(0xFFF2C04D),
+    onPrimary: Color(0xFF3A2600),
+    primaryContainer: Color(0xFF5E4208),
+    onPrimaryContainer: Color(0xFFFBE7B5),
+    paper: Color(0xFF120E06),
+    card: Color(0xFF1A150B),
+    ink: Color(0xFFF4ECD8),
+    outline: Color(0xFF332A15),
+    heroA: Color(0xFF3A2700),
+    heroB: Color(0xFF8A5A00),
+    glint: Color(0xFFFFD866),
+  ),
+);
+
+const _mocha = AppPalette(
+  id: 'mocha',
+  name: 'Mocha',
+  tagline: 'Rich and earthy',
+  seed: Color(0xFF6F4E37),
+  light: PaletteTones(
+    primary: Color(0xFF6F4E37),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryContainer: Color(0xFFEBDDD2),
+    onPrimaryContainer: Color(0xFF3A261A),
+    paper: Color(0xFFF5F0EB),
+    card: Color(0xFFFFFFFF),
+    ink: Color(0xFF20160F),
+    outline: Color(0xFFE6DACF),
+    heroA: Color(0xFF2B1D14),
+    heroB: Color(0xFF6F4E37),
+    glint: Color(0xFFF2C9A0),
+  ),
+  dark: PaletteTones(
+    primary: Color(0xFFD9B79A),
+    onPrimary: Color(0xFF33200F),
+    primaryContainer: Color(0xFF55392A),
+    onPrimaryContainer: Color(0xFFF1E0D2),
+    paper: Color(0xFF110D0A),
+    card: Color(0xFF19130F),
+    ink: Color(0xFFF1E9E2),
+    outline: Color(0xFF30251D),
+    heroA: Color(0xFF2B1D14),
+    heroB: Color(0xFF6F4E37),
+    glint: Color(0xFFF2C9A0),
+  ),
+);
+
 /// Every selectable theme. The first is the default.
-const appPalettes = [_teal, _indigo, _terracotta, _plum, _graphite, _sage];
+const appPalettes = [
+  _teal,
+  _indigo,
+  _terracotta,
+  _plum,
+  _graphite,
+  _sage,
+  _ocean,
+  _ruby,
+  _amber,
+  _mocha,
+];
 
 /// The palette stored under [id], or the default if it is unknown (for
 /// example after a theme was removed).

@@ -114,7 +114,7 @@ class _BrandPanel extends StatelessWidget {
             Row(
               spacing: 12,
               children: [
-                LensMark(width: 44, color: oc.onHero, glint: oc.glint),
+                LensMark(width: 44, color: oc.onHero),
                 Text(
                   'Optical',
                   style: theme.textTheme.titleLarge?.copyWith(
@@ -128,8 +128,7 @@ class _BrandPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
-              if (!large)
-                LensMark(width: 84, color: oc.onHero, glint: oc.glint),
+              if (!large) LensMark(width: 84, color: oc.onHero),
               Text(
                 large ? 'Every order,\nfirst fitting\nto final.' : 'Optical',
                 style:

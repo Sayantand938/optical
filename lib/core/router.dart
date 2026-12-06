@@ -10,11 +10,20 @@ import '../features/orders/orders.dart';
 import '../features/profiles/profiles.dart';
 import '../features/settings/settings.dart';
 import '../features/shell/shell.dart';
+import 'providers.dart';
 
 const _authPaths = {'/splash', '/login', '/setup'};
 
 /// Pure guard logic, kept separate so it can be unit tested.
-String? guardRedirect(AuthState? auth, String location) {
+///
+/// Until [splashDone], the app stays on the splash screen whatever the
+/// sign-in state.
+String? guardRedirect(
+  AuthState? auth,
+  String location, {
+  bool splashDone = true,
+}) {
+  if (!splashDone) return location == '/splash' ? null : '/splash';
   if (auth == null) return location == '/splash' ? null : '/splash';
   switch (auth.status) {
     case AuthStatus.needsSetup:
@@ -34,6 +43,7 @@ String? guardRedirect(AuthState? auth, String location) {
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen(authControllerProvider, (_, _) => refresh.value++);
+  ref.listen(splashDoneProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -42,13 +52,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) => guardRedirect(
       ref.read(authControllerProvider).value,
       state.matchedLocation,
+      splashDone: ref.read(splashDoneProvider),
     ),
     routes: [
-      GoRoute(
-        path: '/splash',
-        builder: (_, _) =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
-      ),
+      GoRoute(path: '/splash', builder: (_, _) => const SplashPage()),
       GoRoute(path: '/setup', builder: (_, _) => const SetupPage()),
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       StatefulShellRoute.indexedStack(

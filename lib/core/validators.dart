@@ -19,6 +19,23 @@ String? phoneOptional(String? v) {
   return _phone.hasMatch(s) ? null : _phoneError;
 }
 
+final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+String? emailOptional(String? v) {
+  final s = (v ?? '').trim();
+  if (s.isEmpty) return null;
+  return _email.hasMatch(s) ? null : 'Enter a valid email address';
+}
+
+final _gstin = RegExp(r'^[0-9A-Za-z]{15}$');
+
+/// India's GST number: 15 letters and digits.
+String? gstinOptional(String? v) {
+  final s = (v ?? '').trim();
+  if (s.isEmpty) return null;
+  return _gstin.hasMatch(s) ? null : 'A GSTIN has 15 letters and digits';
+}
+
 String? passwordValidator(String? v) =>
     (v == null || v.length < SecurityConfig.minPasswordLength)
     ? 'At least ${SecurityConfig.minPasswordLength} characters'

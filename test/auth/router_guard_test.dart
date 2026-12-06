@@ -13,6 +13,21 @@ void main() {
     expect(guardRedirect(null, '/splash'), isNull);
   });
 
+  test('the splash holds until it is done, whatever the sign-in state', () {
+    expect(
+      guardRedirect(_in(UserRole.owner), '/orders', splashDone: false),
+      '/splash',
+    );
+    expect(
+      guardRedirect(const AuthState.loggedOut(), '/login', splashDone: false),
+      '/splash',
+    );
+    expect(
+      guardRedirect(_in(UserRole.owner), '/splash', splashDone: false),
+      isNull,
+    );
+  });
+
   test('first run goes to setup', () {
     expect(guardRedirect(const AuthState.needsSetup(), '/orders'), '/setup');
     expect(guardRedirect(const AuthState.needsSetup(), '/setup'), isNull);

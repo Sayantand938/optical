@@ -55,6 +55,7 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
   final _moneyForm = GlobalKey<FormState>();
   final _total = TextEditingController();
   final _payment = TextEditingController();
+  final _number = TextEditingController();
 
   int _step = 0;
   bool _saving = false;
@@ -73,6 +74,10 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
   PaymentMethod _method = PaymentMethod.cash;
   DateTime _paymentDate = dateOnly(DateTime.now());
   String? _promisedError;
+  String? _numberError;
+
+  /// What a blank order id becomes: shown as the field's hint.
+  int _nextNumber = 1;
 
   /// Shown under the step title. A snackbar would cover the Back/Next bar.
   String? _stepError;
@@ -87,6 +92,7 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
   void dispose() {
     _total.dispose();
     _payment.dispose();
+    _number.dispose();
     super.dispose();
   }
 
@@ -101,6 +107,7 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
     status: _status,
     total: _total.text,
     payment: _payment.text,
+    orderNumber: _number.text,
     method: _method,
     paymentDate: _paymentDate,
   );
@@ -117,6 +124,12 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
 
   Future<void> _restore() async {
     final draft = ref.read(orderDraftStoreProvider).read();
+    try {
+      _nextNumber = await ref.read(orderRepositoryProvider).nextNumber();
+      _number.text = '$_nextNumber';
+    } catch (_) {
+      // Without a suggestion the field starts blank, which means "the next".
+    }
     if (draft != null) {
       try {
         final customer = draft.customerId == null
@@ -139,6 +152,7 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
             : OrderStatus.ordered;
         _total.text = draft.total;
         _payment.text = draft.payment;
+        if (draft.orderNumber.isNotEmpty) _number.text = draft.orderNumber;
         _method = draft.method;
         _paymentDate = draft.paymentDate;
         // Later steps need a customer; start over from the first without one.
@@ -172,6 +186,8 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
       _paymentDate = dateOnly(DateTime.now());
       _total.clear();
       _payment.clear();
+      _number.text = '$_nextNumber';
+      _numberError = null;
       _promisedError = null;
       _stepError = null;
       _restored = false;
@@ -184,6 +200,12 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
   int? get _paymentPaise =>
       _payment.text.trim().isEmpty ? null : parseRupees(_payment.text);
 
+  /// The typed order id; null if blank or not a positive number.
+  int? get _numberValue {
+    final n = int.tryParse(_number.text.trim());
+    return n != null && n > 0 ? n : null;
+  }
+
   WizardDraft get _summary {
     final total = _totalPaise ?? 0;
     return WizardDraft(
@@ -192,6 +214,7 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
       orderDate: _orderDate,
       promisedDate: _promisedDate,
       status: _status,
+      orderNumber: _numberValue ?? _nextNumber,
       total: total > 0 ? total : 0,
       paid: total > 0 ? (_paymentPaise ?? 0).clamp(0, total) : 0,
       method: _method,
@@ -210,11 +233,13 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
       case 2:
         final promised = _promisedDate;
         final bad = promised != null && promised.isBefore(_orderDate);
-        setState(
-          () =>
-              _promisedError = bad ? 'Must not be before the order date' : null,
-        );
-        return !bad;
+        final blank = _number.text.trim().isEmpty;
+        final badNumber = !blank && _numberValue == null;
+        setState(() {
+          _promisedError = bad ? 'Must not be before the order date' : null;
+          _numberError = badNumber ? 'Enter a number above zero' : null;
+        });
+        return !bad && !badNumber;
       case 3:
         return _moneyForm.currentState!.validate();
       default:
@@ -244,6 +269,7 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
       final order = await ref
           .read(orderRepositoryProvider)
           .create(
+            number: _numberValue,
             customerId: _customer!.id,
             consultantId: _consultant?.id,
             orderDate: _orderDate,
@@ -426,6 +452,15 @@ class _OrderWizardPageState extends ConsumerState<OrderWizardPage> {
   Widget _datesStep() => ListView(
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
     children: [
+      WizardNumberTile(
+        label: 'Order ID (optional)',
+        controller: _number,
+        hint: '$_nextNumber',
+        helper: 'Leave blank to use the next number, $_nextNumber.',
+        errorText: _numberError,
+        onChanged: () => _update(() => _numberError = null),
+      ),
+      const SizedBox(height: 20),
       WizardDateTile(
         label: 'Order date',
         value: _orderDate,

@@ -380,7 +380,7 @@ class _Brand extends StatelessWidget {
       spacing: 10,
       children: [
         if (extended) const SizedBox(width: 4),
-        LensMark(width: 40, color: oc.onHero, glint: oc.glint),
+        LensMark(width: 40, color: oc.onHero),
         if (extended)
           Text(
             'Optical',

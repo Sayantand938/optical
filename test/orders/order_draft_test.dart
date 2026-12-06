@@ -16,6 +16,7 @@ OrderDraft _draft({String? customerId = 'c1', String total = '5000'}) =>
       status: OrderStatus.inLab,
       total: total,
       payment: '2000',
+      orderNumber: '10023',
       method: PaymentMethod.upi,
       paymentDate: DateTime(2026, 12, 7),
     );
@@ -34,6 +35,7 @@ void main() {
     expect(back.status, OrderStatus.inLab);
     expect(back.total, '5000');
     expect(back.payment, '2000');
+    expect(back.orderNumber, '10023');
     expect(back.method, PaymentMethod.upi);
     expect(back.paymentDate, DateTime(2026, 12, 7));
   });

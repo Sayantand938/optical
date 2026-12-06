@@ -15,6 +15,7 @@ class Permissions {
   bool get canEditDeliveredOrder => _owner;
   bool get canAdjustDeliveredAt => _owner;
   bool get canBackupRestore => _owner;
+  bool get canEditShopDetails => _owner;
   bool get canViewRevenue => _owner;
 
   bool get canEditPeople => true; // customers and consultants

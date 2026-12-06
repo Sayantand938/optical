@@ -35,7 +35,9 @@ void main() {
     DateTime? promised,
     OrderStatus status = OrderStatus.ordered,
     PaymentDraft? firstPayment,
+    int? number,
   }) => repo.create(
+    number: number,
     customerId: customerId,
     orderDate: today,
     promisedDate: promised,
@@ -72,6 +74,31 @@ void main() {
     test('numbers are sequential', () async {
       expect((await newOrder()).code, 'ORD-0001');
       expect((await newOrder()).code, 'ORD-0002');
+    });
+
+    test(
+      'the first order is 1 and the suggestion follows the highest',
+      () async {
+        expect(await repo.nextNumber(), 1);
+        await newOrder();
+        expect(await repo.nextNumber(), 2);
+      },
+    );
+
+    test(
+      'a typed order id is used, and the next one continues from it',
+      () async {
+        expect((await newOrder(number: 10023)).number, 10023);
+        expect(await repo.nextNumber(), 10024);
+        expect((await newOrder()).number, 10024);
+      },
+    );
+
+    test('an order id already used or below 1 is rejected', () async {
+      await newOrder(number: 7);
+      expect(() => newOrder(number: 7), throwsA(isA<DomainException>()));
+      expect(() => newOrder(number: 0), throwsA(isA<DomainException>()));
+      expect(await repo.nextNumber(), 8);
     });
 
     test('records the first payment in the ledger', () async {

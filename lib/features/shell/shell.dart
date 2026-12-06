@@ -2,3 +2,4 @@
 library;
 
 export 'ui/app_shell.dart';
+export 'ui/splash_page.dart';

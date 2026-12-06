@@ -199,7 +199,7 @@ class _Glance extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  LensMark(width: 46, color: oc.onHero, glint: oc.glint),
+                  LensMark(width: 46, color: oc.onHero),
                 ],
               ),
               Row(

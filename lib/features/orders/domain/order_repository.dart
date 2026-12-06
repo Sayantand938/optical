@@ -11,7 +11,14 @@ abstract interface class OrderRepository {
   /// Emits `null` if the order does not exist.
   Stream<OrderDetail?> watchDetail(String orderId);
 
+  /// The number a new order gets when none is typed: one more than the
+  /// highest in use, or 1 for the first order.
+  Future<int> nextNumber();
+
+  /// [number] is the shop's own order id. Left out, the order gets
+  /// [nextNumber]. It must be a positive number no other order uses.
   Future<Order> create({
+    int? number,
     required String customerId,
     String? consultantId,
     required DateTime orderDate,

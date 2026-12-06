@@ -4,6 +4,7 @@ library;
 
 export 'date_field.dart';
 export 'entity_picker.dart';
+export 'field_tile.dart';
 export 'layout.dart';
 export 'lens.dart';
 export 'motion.dart';

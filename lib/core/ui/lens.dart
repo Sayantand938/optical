@@ -4,90 +4,97 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// The brand mark: a pair of spectacle lenses joined by a bridge, with a
-/// glint on each lens. Drawn, so it stays sharp at any size and takes any
-/// colour.
+/// The brand mark: pixel-art spectacles, a bridge of two stepped lenses with
+/// a temple arm each side and a diagonal run of glare squares on each lens.
+/// Drawn, so it stays sharp at any size and takes any colour. The glare is
+/// cut out of the frame, so it shows whatever is behind the mark.
 class LensMark extends StatelessWidget {
-  const LensMark({super.key, this.width = 64, this.color, this.glint});
+  const LensMark({super.key, this.width = 64, this.color});
 
-  /// The mark is `width` wide and `width * 0.56` tall.
+  /// The mark is `width` wide and `width / 2` tall.
   final double width;
   final Color? color;
-  final Color? glint;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return CustomPaint(
-      size: Size(width, width * 0.56),
-      painter: _LensMarkPainter(
-        color: color ?? scheme.primary,
-        glint: glint ?? context.oc.glint,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size(width, width * _LensMarkPainter.height / _LensMarkPainter.width),
+    painter: _LensMarkPainter(
+      color: color ?? Theme.of(context).colorScheme.primary,
+    ),
+  );
 }
 
 class _LensMarkPainter extends CustomPainter {
-  _LensMarkPainter({required this.color, required this.glint});
+  _LensMarkPainter({required this.color});
   final Color color;
-  final Color glint;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final h = size.height;
-    final stroke = h * 0.11;
-    final r = h / 2 - stroke / 2;
-    final left = Offset(r + stroke / 2, h / 2);
-    final right = Offset(size.width - r - stroke / 2, h / 2);
+  /// The artwork's own grid; everything below is in these units.
+  static const width = 240.0;
+  static const height = 120.0;
 
-    final lensFill = Paint()
-      ..shader = RadialGradient(
-        center: const Alignment(-0.4, -0.5),
-        colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0.04)],
-      ).createShader(Rect.fromCircle(center: left, radius: r));
-    final ring = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
+  /// Each temple arm and the lenses, as (x, y) corners of a closed shape. The
+  /// right arm mirrors the left one.
+  static const _leftArm = [
+    (14.0, 54.0), (78.0, 24.0), (106.0, 24.0), (106.0, 38.0), //
+    (98.0, 38.0), (98.0, 32.0), (80.0, 32.0), (24.0, 54.0),
+  ];
+  static const _lenses = [
+    (12.0, 52.0), (228.0, 52.0), (228.0, 68.0), (220.0, 68.0), //
+    (220.0, 78.0), (212.0, 78.0), (212.0, 88.0), (202.0, 88.0),
+    (202.0, 96.0), (154.0, 96.0), (154.0, 88.0), (144.0, 88.0),
+    (144.0, 78.0), (136.0, 78.0), (136.0, 62.0), (104.0, 62.0),
+    (104.0, 78.0), (96.0, 78.0), (96.0, 88.0), (86.0, 88.0),
+    (86.0, 96.0), (38.0, 96.0), (38.0, 88.0), (28.0, 88.0),
+    (28.0, 78.0), (20.0, 78.0), (20.0, 68.0), (12.0, 68.0),
+  ];
 
-    for (final c in [left, right]) {
-      canvas.drawCircle(c, r, lensFill);
-      canvas.drawCircle(c, r, ring);
+  /// Top-left corners of the 9 x 9 glare squares.
+  static const _glare = [
+    (38.0, 61.0), (47.0, 70.0), (56.0, 79.0), //
+    (148.0, 61.0), (157.0, 70.0), (166.0, 79.0),
+  ];
+  static const _glareSize = 9.0;
+
+  static Path _shape(List<(double, double)> points, {bool mirror = false}) {
+    final path = Path();
+    for (var i = 0; i < points.length; i++) {
+      final (x, y) = points[i];
+      final px = mirror ? width - x : x;
+      i == 0 ? path.moveTo(px, y) : path.lineTo(px, y);
     }
-
-    // Bridge between the lenses.
-    final bridge = Path()
-      ..moveTo(left.dx + r * math.cos(-0.62), left.dy + r * math.sin(-0.62))
-      ..quadraticBezierTo(
-        size.width / 2,
-        h * 0.12,
-        right.dx - r * math.cos(-0.62),
-        right.dy + r * math.sin(-0.62),
-      );
-    canvas.drawPath(bridge, ring);
-
-    // Glints: a short bright arc on the upper left of each lens.
-    final glintPaint = Paint()
-      ..color = glint
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke * 0.7
-      ..strokeCap = StrokeCap.round;
-    for (final c in [left, right]) {
-      canvas.drawArc(
-        Rect.fromCircle(center: c, radius: r * 0.62),
-        math.pi * 1.08,
-        math.pi * 0.34,
-        false,
-        glintPaint,
-      );
-    }
+    return path..close();
   }
 
   @override
-  bool shouldRepaint(_LensMarkPainter old) =>
-      old.color != color || old.glint != glint;
+  void paint(Canvas canvas, Size size) {
+    canvas.saveLayer(Offset.zero & size, Paint());
+    canvas.scale(size.width / width, size.height / height);
+
+    final fill = Paint()..color = color;
+    Paint stroke(double w) => Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+
+    for (final arm in [_shape(_leftArm), _shape(_leftArm, mirror: true)]) {
+      canvas.drawPath(arm, fill);
+      canvas.drawPath(arm, stroke(5));
+    }
+    final lenses = _shape(_lenses);
+    canvas.drawPath(lenses, fill);
+    canvas.drawPath(lenses, stroke(4));
+
+    final hole = Paint()..blendMode = BlendMode.clear;
+    for (final (x, y) in _glare) {
+      canvas.drawRect(Rect.fromLTWH(x, y, _glareSize, _glareSize), hole);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_LensMarkPainter old) => old.color != color;
 }
 
 /// Concentric rings, like the rings of a lens measured on a lensmeter. Faint

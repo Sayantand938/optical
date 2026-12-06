@@ -87,6 +87,9 @@ Order _order(int n, OrderStatus s, {DateTime? due, DateTime? delivered}) =>
 final _now = DateTime.now();
 
 class _Orders extends Fake implements OrderRepository {
+  @override
+  Future<int> nextNumber() async => 6;
+
   final items = [
     OrderListItem(
       order: _order(

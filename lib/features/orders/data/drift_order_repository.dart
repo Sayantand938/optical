@@ -150,8 +150,19 @@ ORDER BY o.number DESC''';
 
   // ---- writes ------------------------------------------------------------
 
+  Future<int> _nextNumber() async {
+    final max = await _db
+        .customSelect('SELECT COALESCE(MAX(number), 0) AS m FROM orders')
+        .getSingle();
+    return max.read<int>('m') + 1;
+  }
+
+  @override
+  Future<int> nextNumber() => _nextNumber();
+
   @override
   Future<Order> create({
+    int? number,
     required String customerId,
     String? consultantId,
     required DateTime orderDate,
@@ -170,17 +181,28 @@ ORDER BY o.number DESC''';
       final e = OrderRules.paymentError(firstPayment.amount, 0, totalAmount);
       if (e != null) throw DomainException(e);
     }
+    if (number != null && number < 1) {
+      throw const DomainException('The order ID must be 1 or more');
+    }
     return _db.transaction(() async {
-      final max = await _db
-          .customSelect('SELECT COALESCE(MAX(number), 0) AS m FROM orders')
-          .getSingle();
+      if (number != null) {
+        final taken = await (_db.select(
+          _db.orders,
+        )..where((o) => o.number.equals(number))).getSingleOrNull();
+        if (taken != null) {
+          throw DomainException(
+            'Order ID $number is already used. '
+            'Pick another on the "Dates and status" step.',
+          );
+        }
+      }
       final id = newId();
       final row = await _db
           .into(_db.orders)
           .insertReturning(
             OrdersCompanion.insert(
               id: Value(id),
-              number: max.read<int>('m') + 1,
+              number: number ?? await _nextNumber(),
               customerId: customerId,
               consultantId: Value(consultantId),
               orderDate: dateOnly(orderDate),

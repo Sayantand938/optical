@@ -7,6 +7,7 @@ import '../../../core/ui/ui.dart';
 import '../../auth/auth.dart';
 import '../domain/app_settings.dart';
 import 'settings_controller.dart';
+import 'shop_details_section.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -65,8 +66,8 @@ class SettingsPage extends ConsumerWidget {
                 subtitle: 'Applies to this device only.',
                 child: LayoutBuilder(
                   builder: (context, box) {
-                    const gap = 12.0;
-                    final columns = box.maxWidth >= 640 ? 3 : 2;
+                    const gap = 10.0;
+                    final columns = (box.maxWidth / 150).floor().clamp(2, 5);
                     final width =
                         (box.maxWidth - gap * (columns - 1)) / columns;
                     return Wrap(
@@ -89,10 +90,19 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 24),
+            const FadeSlideIn(
+              index: 2,
+              child: _Section(
+                title: 'Shop details',
+                subtitle: 'Name, description and contact. Kept on this device.',
+                child: ShopDetailsSection(),
+              ),
+            ),
             if (perms.canManageUsers || perms.canBackupRestore) ...[
               const SizedBox(height: 24),
               FadeSlideIn(
-                index: 2,
+                index: 3,
                 child: _Section(
                   title: 'Shop',
                   child: Column(
@@ -119,7 +129,7 @@ class SettingsPage extends ConsumerWidget {
             ],
             const SizedBox(height: 24),
             FadeSlideIn(
-              index: 3,
+              index: 4,
               child: _Section(
                 title: 'Account',
                 child: DecoratedBox(
@@ -201,7 +211,8 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// One theme: a miniature of the app in that palette, with its name below.
+/// One theme, compact: a round swatch of its colours and its name. The
+/// tagline is the tooltip.
 class _PaletteCard extends StatelessWidget {
   const _PaletteCard({
     required this.palette,
@@ -218,157 +229,79 @@ class _PaletteCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tones = palette.tones(theme.brightness);
-    return Pressable(
-      radius: Radii.large,
-      semanticLabel: '${palette.name} theme${selected ? ', selected' : ''}',
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: Timings.base,
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.all(8),
-        decoration: ShapeDecoration(
-          color: scheme.surfaceContainerLowest,
-          shape: squircle(
-            Radii.large,
-            side: BorderSide(
-              color: selected ? scheme.primary : scheme.outlineVariant,
-              width: selected ? 2 : 1,
-            ),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 1.55,
-              child: _Miniature(tones: tones, selected: selected),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(6, 10, 6, 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(palette.name, style: theme.textTheme.titleSmall),
-                  Text(
-                    palette.tagline,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+    return Tooltip(
+      message: palette.tagline,
+      child: Pressable(
+        radius: Radii.medium,
+        semanticLabel: '${palette.name} theme${selected ? ', selected' : ''}',
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: Timings.base,
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.fromLTRB(10, 9, 12, 9),
+          decoration: ShapeDecoration(
+            color: scheme.surfaceContainerLowest,
+            shape: squircle(
+              Radii.medium,
+              side: BorderSide(
+                color: selected ? scheme.primary : scheme.outlineVariant,
+                width: selected ? 2 : 1,
               ),
             ),
-          ],
+          ),
+          child: Row(
+            spacing: 10,
+            children: [
+              _Swatch(tones: tones, selected: selected),
+              Expanded(
+                child: Text(
+                  palette.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Miniature extends StatelessWidget {
-  const _Miniature({required this.tones, required this.selected});
+/// The theme's hero gradient as a disc, with its accent and main colour as
+/// two dots; a tick replaces the dots on the chosen one.
+class _Swatch extends StatelessWidget {
+  const _Swatch({required this.tones, required this.selected});
   final PaletteTones tones;
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(
-      color: tones.paper,
-      shape: squircle(Radii.medium),
-    ),
-    child: ClipPath(
-      clipper: ShapeBorderClipper(shape: squircle(Radii.medium)),
-      child: Stack(
-        children: [
-          // A tiny hero panel, a list row and a button.
-          Positioned(
-            left: 10,
-            right: 10,
-            top: 10,
-            height: 46,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [tones.heroA, tones.heroB],
-                ),
-                shape: squircle(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    LensMark(
-                      width: 30,
-                      color: Colors.white,
-                      glint: tones.glint,
-                    ),
-                    Container(
-                      width: 24,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: tones.glint,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 10,
-            right: 10,
-            top: 64,
-            height: 18,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: tones.card,
-                shape: squircle(7, side: BorderSide(color: tones.outline)),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 10,
-            bottom: 10,
-            child: Container(
-              width: 44,
-              height: 16,
-              decoration: ShapeDecoration(
-                color: tones.primary,
-                shape: squircle(6),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 8,
-            bottom: 8,
-            child: AnimatedScale(
-              scale: selected ? 1 : 0,
-              duration: Timings.base,
-              curve: Curves.easeOutBack,
-              child: Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: tones.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.check_rounded,
-                  size: 15,
-                  color: tones.onPrimary,
-                ),
-              ),
-            ),
-          ),
-        ],
+  Widget build(BuildContext context) => Container(
+    width: 30,
+    height: 30,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [tones.heroA, tones.heroB],
       ),
     ),
+    child: selected
+        ? Icon(Icons.check_rounded, size: 18, color: tones.glint)
+        : Stack(
+            children: [
+              Positioned(left: 7, top: 8, child: _dot(tones.glint)),
+              Positioned(right: 7, bottom: 8, child: _dot(tones.primary)),
+            ],
+          ),
+  );
+
+  static Widget _dot(Color c) => Container(
+    width: 7,
+    height: 7,
+    decoration: BoxDecoration(color: c, shape: BoxShape.circle),
   );
 }
 

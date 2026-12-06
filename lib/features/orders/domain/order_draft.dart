@@ -13,6 +13,7 @@ class OrderDraft {
     required this.status,
     this.total = '',
     this.payment = '',
+    this.orderNumber = '',
     required this.method,
     required this.paymentDate,
   });
@@ -27,6 +28,9 @@ class OrderDraft {
   /// The amount fields as typed.
   final String total;
   final String payment;
+
+  /// The shop order id as typed; blank means "the next number".
+  final String orderNumber;
   final PaymentMethod method;
   final DateTime paymentDate;
 
@@ -47,6 +51,7 @@ class OrderDraft {
     'status': status.name,
     'total': total,
     'payment': payment,
+    'orderNumber': orderNumber,
     'method': method.name,
     'paymentDate': _day(paymentDate),
   };
@@ -65,6 +70,8 @@ class OrderDraft {
         status: OrderStatus.values.byName(json['status'] as String),
         total: json['total'] as String,
         payment: json['payment'] as String,
+        // Absent in drafts saved before the field existed.
+        orderNumber: json['orderNumber'] as String? ?? '',
         method: PaymentMethod.values.byName(json['method'] as String),
         paymentDate: DateTime.parse(json['paymentDate'] as String),
       );

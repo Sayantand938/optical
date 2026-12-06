@@ -54,8 +54,14 @@ class _FakeConsultants extends Fake implements ConsultantRepository {
 class _FakeOrders extends Fake implements OrderRepository {
   Map<String, Object?>? created;
 
+  int? createdNumber;
+
+  @override
+  Future<int> nextNumber() async => 1;
+
   @override
   Future<Order> create({
+    int? number,
     required String customerId,
     String? consultantId,
     required DateTime orderDate,
@@ -65,6 +71,7 @@ class _FakeOrders extends Fake implements OrderRepository {
     PaymentDraft? firstPayment,
     required String receivedBy,
   }) async {
+    createdNumber = number;
     created = {
       'customerId': customerId,
       'consultantId': consultantId,
@@ -148,6 +155,9 @@ void main() {
 
       // Step 3: defaults are fine.
       expect(find.text('Dates and status'), findsOneWidget);
+      // The order id starts at the next number; the shop can change it.
+      expect(find.byType(TextField), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '10023');
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
@@ -187,6 +197,7 @@ void main() {
         'method': PaymentMethod.cash,
         'receivedBy': 'u1',
       });
+      expect(orders.createdNumber, 10023);
       expect(find.text('detail new-order'), findsOneWidget);
       // The order exists, so the draft is gone.
       expect(drafts.read(), isNull);

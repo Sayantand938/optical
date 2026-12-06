@@ -10,7 +10,7 @@ Prescription and items are **deliberately not designed yet**. Each gets its own 
 - Delete the `ios`, `macos` and `web` folders.
 - Currency is INR (₹) with `en_IN` grouping (1,23,456). Dates use `dd MMM yyyy`. The UI is English only, with no localization framework.
 - Phone numbers are stored as plain digits with light validation (10 digits).
-- Material 3 via `package:material_ui/material_ui.dart`, with `colorScheme: .fromSeed(...)` and a teal seed. Light and dark follow the system setting. Use the Inter font, bundled as an asset in `assets/fonts` so it works offline. Replace the counter demo entirely.
+- Material 3 via `package:material_ui/material_ui.dart`. Six selectable palettes (teal is the default); the choice and light / dark / system are stored per device in Settings. Shapes are squircles, amounts use tabular figures, and the Inter font is bundled in `assets/fonts` so the app works offline.
 
 ## Stack and structure
 
@@ -91,20 +91,50 @@ Salutation, full name, phone 1, optional phone 2, optional address and gender.
 
 ## UI
 
-- One adaptive shell. Under 600px wide it uses a bottom `NavigationBar`. Above that it uses a `NavigationRail`.
-- Destinations: **Orders** (landing page), **Customers**, **Consultants**, and **Users** and **Backup** (Owner-only).
-- **Order wizard** steps:
-  1. Customer: search, or add a new one inline.
-  2. Consultant: optional, search, or add a new one inline.
-  3. Order date, status and promised date.
-  4. Total and first payment.
-  5. Review.
-- Prescription and Items become new wizard steps when designed.
+- One adaptive shell. Under 600px wide it uses a floating tab bar (Orders, Customers, Consultants, Settings; Users and Backup are reached from Settings). Above that it uses a docked sidebar, compact below 1100px and with labels from 1100px.
+- Destinations: **Orders** (landing page), **Customers**, **Consultants**, **Settings**, and **Users** and **Backup** (Owner-only).
+- **Two layouts.** Lists and pages switch to a desktop layout when the page area (the window minus the sidebar) is 820px or wider: tables on the lists, and bento grids (a mix of tile widths, staggered row to row) on the profile and order pages. Phones use the same tiles stacked.
 - **Search and filter:**
   - Orders: search by number, customer name or phone. Filter by status chips and an Overdue chip. Newest first.
   - Customers: search by name or phone.
   - Consultants: search by name.
-- **Backup:** Owner-only. It exports the SQLite file to a chosen location or the share sheet. Restore replaces the database after a confirmation.
+
+### Customer and consultant profile
+
+Opens when a customer or consultant is tapped (`/customers/:id`, `/consultants/:id`).
+
+- An identity tile (avatar, name, kind and age group or role) that always shows **Phone** and **Gender** ("Not set" when empty), plus alternate phone and address when present.
+- Stat tiles beside it. Customer: orders, total billed, outstanding (with a paid bar), last order. Consultant: orders, customers seen, total billed, last order. Money tiles are hidden unless the user may view revenue.
+- An order history under it, grouped by month, one plain line per order: code, status, date, the other person, "N days overdue" when late, and the balance on the right. Tapping a line opens the order.
+- Edit and Delete (Owner-only, a soft archive) are under the menu.
+
+### Order page
+
+- A hero tile with the customer (tap to open them), the balance due or "Paid in full", a paid bar and the paid and total figures.
+- Fact tiles: consultant, order date, promised date (red when late) and, once delivered, the delivery date (Owner can adjust it).
+- **Progress:** the four steps as a tick list (done, current, to come) with three buttons: back, forward and cancel. Buttons that do not apply are dimmed, and Cancel asks for confirmation. A cancelled order shows no buttons.
+- **Payments:** a ledger with Record payment; the Owner can edit or delete a payment.
+- In the orders table, the Payment column shows what is still owed, a thin paid bar and "₹x of ₹y paid".
+
+### Order wizard
+
+Steps:
+
+1. Customer: search, or add a new one inline.
+2. Consultant: optional, search, or add a new one inline.
+3. Order date, promised date (with 3 days / 1 week / 2 weeks shortcuts) and status.
+4. Total and first payment (25% / 50% / Full shortcuts, method, date, and the balance that will remain).
+5. Review, laid out like the finished order page.
+
+Each step has a title, a line of help and a segmented progress bar. On wide windows a live "order so far" panel sits beside steps 1 to 4.
+
+**Drafts.** The wizard saves its progress after every change, so leaving it (or closing the app) loses nothing. The draft holds ids and the text as typed, and lives in device storage, not the database. Reopening the wizard puts it back at the same step with a note, "Discard draft" clears it, and creating the order deletes it. An empty form is never kept. There is one draft per device.
+
+Prescription and Items become new wizard steps when designed.
+
+### Backup
+
+Owner-only. It exports the SQLite file to a chosen location or the share sheet. Restore replaces the database after a confirmation.
 
 ## Out of scope for v1
 
@@ -114,13 +144,21 @@ PDF invoices and receipts, SMS and WhatsApp notifications, inventory, refunds, c
 
 - Unit tests for domain rules: balance calculation, status transitions and role permissions.
 - Repository tests against an in-memory drift database.
-- One widget test of the order wizard's happy path.
+- Widget tests of the order wizard: the happy path, and saving, restoring and discarding a draft.
+- A layout test that renders every list, profile, order page and every wizard step at phone, tablet, laptop and desktop widths, in light and dark, and fails on overflow.
+- A contrast test for every palette in both modes.
 - No integration or golden tests.
+
+## Development data
+
+In debug builds only, the app creates an Owner (`dev` / `dev123`) and a Staff (`staff` / `staff123`) account when there is no Owner, and adds sample data once: 12 customers, 3 consultants and about 30 orders in every status, some overdue and some part-paid. Turn both off with `--dart-define=SEED_DEV=false`. Remove before real use.
 
 ## Suggested build order
 
-1. Project scaffold, DB schema and auth.
-2. Customers and Consultants screens.
-3. Order wizard, order detail, payments and the status flow.
-4. Backup and restore.
+1. Project scaffold, DB schema and auth. *(done)*
+2. Customers and Consultants screens. *(done)*
+3. Order wizard, order detail, payments and the status flow. *(done)*
+4. Backup and restore. *(done)*
 5. Later: design prescription, then items.
+
+The UI redesign (bento layouts, minimal timeline, wizard) is done for the profile pages, the order page and the wizard. The orders list on phones, the customers and consultants lists, Settings and the add / edit person forms are still on the older look.

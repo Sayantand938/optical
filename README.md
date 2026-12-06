@@ -1,17 +1,35 @@
-# optical
+# Optical
 
-A new Flutter project.
+A shop management app for an eyewear shop. The owner and staff use it to record
+customers, consultants and orders, take payments and follow each order from
+"Ordered" to "Delivered". It runs on Android and on Linux and Windows desktop,
+stores everything in a local SQLite file and works offline.
 
-## Getting Started
+## Run it
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run -d linux
+```
 
-A few resources to get you started if this is your first Flutter project:
+In a debug build the login screen has quick-fill chips for the dev accounts
+(`dev` / `dev123` for the Owner, `staff` / `staff123` for Staff), and the app
+adds sample customers, consultants and orders the first time it starts. Turn
+this off with `--dart-define=SEED_DEV=false`.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter analyze
+flutter test        # needs system libsqlite3
+dart format lib test
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+After editing `lib/core/database/tables.dart`, regenerate the drift code with
+`dart run build_runner build --delete-conflicting-outputs`.
+
+On Linux the backup file dialogs need `zenity` or `kdialog` installed.
+
+## Docs
+
+- [`docs/SPEC.md`](docs/SPEC.md): what the app does, its rules and its screens.
+- [`CLAUDE.md`](CLAUDE.md): architecture, conventions and current status, for
+  anyone (or any tool) working on the code.

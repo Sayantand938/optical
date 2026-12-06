@@ -1,0 +1,54 @@
+import '../../../core/core.dart';
+import 'order.dart';
+
+/// Operations take the acting [UserRole] so owner-only rules are enforced
+/// in one place, whatever UI calls them. Rule violations throw
+/// `DomainException`.
+abstract interface class OrderRepository {
+  /// Newest first. Archived customers' orders are included.
+  Stream<List<OrderListItem>> watchList(OrderFilter filter);
+
+  /// Emits `null` if the order does not exist.
+  Stream<OrderDetail?> watchDetail(String orderId);
+
+  Future<Order> create({
+    required String customerId,
+    String? consultantId,
+    required DateTime orderDate,
+    DateTime? promisedDate,
+    required OrderStatus status,
+    required int totalAmount,
+    PaymentDraft? firstPayment,
+    required String receivedBy,
+  });
+
+  /// Customer and consultant are locked after save.
+  Future<void> updateDetails(
+    String orderId, {
+    required DateTime orderDate,
+    DateTime? promisedDate,
+    required int totalAmount,
+    required UserRole role,
+  });
+
+  Future<void> changeStatus(String orderId, OrderStatus to, UserRole role);
+
+  /// Owner only, and only while the order is Delivered.
+  Future<void> setDeliveredAt(String orderId, DateTime at, UserRole role);
+
+  Future<void> addPayment(
+    String orderId,
+    PaymentDraft draft,
+    String receivedBy,
+  );
+
+  /// Owner only.
+  Future<void> updatePayment(
+    String paymentId,
+    PaymentDraft draft,
+    UserRole role,
+  );
+
+  /// Owner only. Soft delete.
+  Future<void> deletePayment(String paymentId, UserRole role);
+}

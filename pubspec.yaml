@@ -3,7 +3,7 @@ description: "Shop management app for an eyewear shop: customers, orders, paymen
 publish_to: 'none'
 
 # Set by tool/release.sh. The build number is major*10000 + minor*100 + patch.
-version: 0.1.0+100
+version: 0.2.0+200
 
 environment:
   sdk: ^3.14.2

@@ -7,6 +7,8 @@ All notable changes to Optical are listed here, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Changed
 - The orders list on phones has the new look: a greeting and money hero with count
   tiles, then plain rows with a status ring and a paid bar instead of cards.

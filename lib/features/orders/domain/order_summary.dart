@@ -27,6 +27,16 @@ class OrderSummary {
   /// Orders per status.
   final Map<OrderStatus, int> byStatus;
 
+  /// Nothing yet, for while the list is loading.
+  static const empty = OrderSummary(
+    total: 0,
+    open: 0,
+    ready: 0,
+    overdue: 0,
+    outstanding: 0,
+    byStatus: {},
+  );
+
   static OrderSummary of(List<OrderListItem> items, DateTime now) {
     var open = 0, ready = 0, overdue = 0, outstanding = 0;
     final byStatus = {for (final s in OrderStatus.values) s: 0};

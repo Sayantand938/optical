@@ -49,8 +49,4 @@ class DriftCustomerRepository
         ageGroup: Value(c.ageGroup),
         updatedAt: Value(at),
       );
-
-  @override
-  Insertable<CustomerRow> archivedCompanion(DateTime at) =>
-      CustomersCompanion(deletedAt: Value(at), updatedAt: Value(at));
 }

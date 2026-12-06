@@ -367,10 +367,10 @@ class OrderWizardController extends Notifier<WizardState> {
 
   /// A null [date] (cleared) keeps the current one: the order always has one.
   void setOrderDate(DateTime? date) =>
-      state = state.copyWith(orderDate: date == null ? null : dateOnly(date));
+      state = state.copyWith(orderDate: dateOnlyOrNull(date));
 
   void setPromisedDate(DateTime? date) => state = state.copyWith(
-    promisedDate: date == null ? null : dateOnly(date),
+    promisedDate: dateOnlyOrNull(date),
     promisedError: null,
   );
 
@@ -397,7 +397,7 @@ class OrderWizardController extends Notifier<WizardState> {
 
   /// A null [date] keeps the current one.
   void setPaymentDate(DateTime? date) =>
-      state = state.copyWith(paymentDate: date == null ? null : dateOnly(date));
+      state = state.copyWith(paymentDate: dateOnlyOrNull(date));
 
   void setPrescription(Prescription prescription) =>
       state = state.copyWith(prescription: prescription);

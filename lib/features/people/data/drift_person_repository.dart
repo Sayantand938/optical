@@ -39,9 +39,6 @@ abstract class DriftPersonRepository<
   /// Insert-or-update companion for [person] stamped [at].
   Insertable<Row> upsertCompanion(T person, DateTime at);
 
-  /// Companion that marks a row archived at [at].
-  Insertable<Row> archivedCompanion(DateTime at);
-
   GeneratedColumn<String> _text(String column) =>
       table.columnsByName[column]! as GeneratedColumn<String>;
 
@@ -126,8 +123,6 @@ abstract class DriftPersonRepository<
       id: id,
       orderColumn: orderColumn,
     );
-    await (db.update(
-      table,
-    )..where((_) => _text('id').equals(id))).write(archivedCompanion(now()));
+    await db.softDelete(table, (_) => _text('id').equals(id), now());
   }
 }

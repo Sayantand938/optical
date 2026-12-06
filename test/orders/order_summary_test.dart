@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:optical/core/core.dart';
 import 'package:optical/features/orders/orders.dart';
@@ -25,6 +26,7 @@ OrderListItem item(
 );
 
 void main() {
+  providerTests();
   test('counts open, ready, overdue and outstanding', () {
     final s = OrderSummary.of([
       item(OrderStatus.ordered, promised: DateTime(2026, 12, 3), paid: 2500),
@@ -49,5 +51,37 @@ void main() {
     expect(s.total, 0);
     expect(s.outstanding, 0);
     expect(s.byStatus.values.every((n) => n == 0), isTrue);
+  });
+}
+
+class _ListOnly extends Fake implements OrderRepository {
+  _ListOnly(this.items);
+  final List<OrderListItem> items;
+
+  @override
+  Stream<List<OrderListItem>> watchList(OrderFilter filter) =>
+      Stream.value(items);
+}
+
+void providerTests() {
+  test('the summary provider counts every order for today', () async {
+    final container = ProviderContainer(
+      overrides: [
+        clockProvider.overrideWithValue(() => now),
+        orderRepositoryProvider.overrideWithValue(
+          _ListOnly([
+            item(OrderStatus.ordered, promised: DateTime(2026, 12, 1)),
+            item(OrderStatus.ready),
+            item(OrderStatus.delivered),
+          ]),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    expect(container.read(orderSummaryProvider), isNull); // still loading
+    container.listen(orderSummaryProvider, (_, _) {});
+    await container.read(orderListProvider(const OrderFilter()).future);
+    final s = container.read(orderSummaryProvider)!;
+    expect((s.total, s.open, s.ready, s.overdue), (3, 2, 1, 1));
   });
 }

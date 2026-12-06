@@ -10,6 +10,7 @@ import '../domain/order_labels.dart';
 import '../domain/order_rules.dart';
 import '../domain/order_summary.dart';
 import 'order_providers.dart';
+import 'order_stat_tiles.dart';
 import 'status_chip.dart';
 import 'status_visuals.dart';
 
@@ -35,11 +36,11 @@ class WideOrdersView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final all = ref.watch(orderListProvider(const OrderFilter())).value;
     final shown = ref.watch(orderListProvider(filter));
     final perms = ref.watch(permissionsProvider);
+    final loaded = ref.watch(orderSummaryProvider);
+    final summary = loaded ?? OrderSummary.empty;
     final now = ref.watch(todayProvider);
-    final summary = OrderSummary.of(all ?? const [], now);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -58,43 +59,11 @@ class WideOrdersView extends ConsumerWidget {
               child: Row(
                 spacing: 12,
                 children: [
-                  Expanded(
-                    child: StatCard(
-                      label: 'Open orders',
-                      value: CountUp(value: summary.open, format: (v) => '$v'),
-                      hint: 'Not yet delivered',
-                    ),
-                  ),
-                  Expanded(
-                    child: StatCard(
-                      label: 'Overdue',
-                      value: CountUp(
-                        value: summary.overdue,
-                        format: (v) => '$v',
-                      ),
-                      hint: 'Past promised date',
-                      tint: summary.overdue > 0 ? scheme.error : null,
-                    ),
-                  ),
-                  Expanded(
-                    child: StatCard(
-                      label: 'Ready to collect',
-                      value: CountUp(value: summary.ready, format: (v) => '$v'),
-                      hint: 'Waiting for the customer',
-                      tint: summary.ready > 0 ? scheme.primary : null,
-                    ),
-                  ),
+                  Expanded(child: OpenOrdersTile(summary)),
+                  Expanded(child: OverdueOrdersTile(summary)),
+                  Expanded(child: ReadyOrdersTile(summary)),
                   if (perms.canViewRevenue)
-                    Expanded(
-                      child: StatCard(
-                        label: 'Outstanding',
-                        value: CountUp(
-                          value: summary.outstanding,
-                          format: formatInr,
-                        ),
-                        hint: 'Unpaid on live orders',
-                      ),
-                    ),
+                    Expanded(child: OutstandingTile(summary)),
                 ],
               ),
             ),
@@ -136,17 +105,17 @@ class WideOrdersView extends ConsumerWidget {
                   'Payment',
                   '',
                 ],
-                empty: all != null && all.isEmpty
+                empty: loaded != null && loaded.total == 0
                     ? 'No orders yet. Create the first one with “New order”.'
                     : 'No orders match',
                 rows: [for (final i in list) _OrderRow(item: i, now: now)],
               ),
             ),
             const SizedBox(height: 12),
-            if (all != null)
+            if (loaded != null)
               shown.maybeWhen(
                 data: (list) => Text(
-                  'Showing ${list.length} of ${all.length} orders',
+                  'Showing ${list.length} of ${loaded.total} orders',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),

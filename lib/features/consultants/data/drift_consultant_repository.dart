@@ -49,8 +49,4 @@ class DriftConsultantRepository
         role: Value(c.role),
         updatedAt: Value(at),
       );
-
-  @override
-  Insertable<ConsultantRow> archivedCompanion(DateTime at) =>
-      ConsultantsCompanion(deletedAt: Value(at), updatedAt: Value(at));
 }

@@ -243,9 +243,7 @@ ORDER BY $orderBy''';
                 customerId: customerId,
                 consultantId: Value(consultantId),
                 orderDate: dateOnly(orderDate),
-                promisedDate: Value(
-                  promisedDate == null ? null : dateOnly(promisedDate),
-                ),
+                promisedDate: Value(dateOnlyOrNull(promisedDate)),
                 status: status,
                 totalAmount: totalAmount,
               ),
@@ -289,9 +287,7 @@ ORDER BY $orderBy''';
       orderId,
       OrdersCompanion(
         orderDate: Value(dateOnly(orderDate)),
-        promisedDate: Value(
-          promisedDate == null ? null : dateOnly(promisedDate),
-        ),
+        promisedDate: Value(dateOnlyOrNull(promisedDate)),
         totalAmount: Value(totalAmount),
       ),
     );
@@ -391,11 +387,10 @@ ORDER BY $orderBy''';
   Future<void> deletePayment(String paymentId, UserRole role) =>
       _db.transaction(() async {
         final p = await _ownerPayment(paymentId, role);
-        final now = _now();
-        await (_db.update(
+        await _db.softDelete(
           _db.payments,
-        )..where((x) => x.id.equals(paymentId))).write(
-          PaymentsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+          (x) => x.id.equals(paymentId),
+          _now(),
         );
         await _touch(p.orderId, const OrdersCompanion());
       });

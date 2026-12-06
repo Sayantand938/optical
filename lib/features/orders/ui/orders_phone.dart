@@ -8,8 +8,8 @@ import '../../auth/auth.dart';
 import '../domain/order.dart';
 import '../domain/order_labels.dart';
 import '../domain/order_rules.dart';
-import '../domain/order_summary.dart';
 import 'order_providers.dart';
+import 'order_stat_tiles.dart';
 import 'status_visuals.dart';
 
 /// The orders list on a phone: a summary bento (greeting and money in a hero,
@@ -77,26 +77,23 @@ class _Glance extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final all = ref.watch(orderListProvider(const OrderFilter())).value;
-    if (all == null) return const SizedBox.shrink();
+    final summary = ref.watch(orderSummaryProvider);
+    if (summary == null) return const SizedBox.shrink();
     final user = ref.watch(currentUserProvider);
     final perms = ref.watch(permissionsProvider);
     final oc = context.oc;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final now = ref.watch(todayProvider);
-    final summary = OrderSummary.of(all, now);
     final muted = oc.onHero.withValues(alpha: 0.68);
 
-    final hour = now.hour;
+    // The time of day, so the clock, not the date-only `now`.
+    final hour = ref.read(clockProvider)().hour;
     final greeting = hour < 12
         ? 'Good morning'
         : hour < 17
         ? 'Good afternoon'
         : 'Good evening';
     final first = user.displayName.trim().split(' ').first;
-
-    Widget count(int value) => CountUp(value: value, format: (v) => '$v');
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -175,23 +172,9 @@ class _Glance extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
                 children: [
-                  Expanded(
-                    child: StatCard(label: 'Open', value: count(summary.open)),
-                  ),
-                  Expanded(
-                    child: StatCard(
-                      label: 'Ready',
-                      value: count(summary.ready),
-                      tint: summary.ready > 0 ? scheme.primary : null,
-                    ),
-                  ),
-                  Expanded(
-                    child: StatCard(
-                      label: 'Overdue',
-                      value: count(summary.overdue),
-                      tint: summary.overdue > 0 ? scheme.error : null,
-                    ),
-                  ),
+                  Expanded(child: OpenOrdersTile(summary, compact: true)),
+                  Expanded(child: ReadyOrdersTile(summary, compact: true)),
+                  Expanded(child: OverdueOrdersTile(summary, compact: true)),
                 ],
               ),
             ),

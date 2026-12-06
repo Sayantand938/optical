@@ -7,6 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `optical` is a shop management app for an eyewear shop. The full v1 design is in `docs/SPEC.md`; follow its "Suggested build order".
 
 - **Done:** stage 1 (scaffold, schema, auth, users), stage 2 (customers, consultants), stage 3 (order wizard, order detail, payments, status flow) and stage 4 (backup and restore).
+- **Also done:** the UI redesign of the customer and consultant profiles, the order detail page and the new-order wizard (bento layouts on wide windows and phones, minimal timeline and payment column); wizard progress saved as a draft; sample data for development (debug builds).
+- **Still on the older look:** the orders list on phones, the customers and consultants lists, Settings, and the add / edit person forms.
 - **Next:** prescription and items, which each need a design round first.
 - Prescription and Items are deliberately undesigned; don't invent them.
 

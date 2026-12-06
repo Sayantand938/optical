@@ -343,8 +343,8 @@ class _OrderRow extends StatelessWidget {
   }
 }
 
-/// Total, paid and balance as a three-line ledger, so the bill and what the
-/// customer has handed over read at a glance. Amounts line up on the right.
+/// What is still owed, big, with a thin bar for how much of the bill is paid
+/// and one muted line of detail. Settled and cancelled orders drop the bar.
 class _PaymentLedger extends StatelessWidget {
   const _PaymentLedger({required this.item});
   final OrderListItem item;
@@ -354,41 +354,18 @@ class _PaymentLedger extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final o = item.order;
+    final pay = paymentLabel(o, item.paid);
     final cancelled = o.status == OrderStatus.cancelled;
-    final balance = item.balance;
-    final settled = !cancelled && balance <= 0;
-
-    final label = theme.textTheme.bodySmall?.copyWith(
+    final settled = !cancelled && !pay.owing;
+    final muted = theme.textTheme.bodySmall?.copyWith(
       color: scheme.onSurfaceVariant,
-      height: 1.25,
+      fontFeatures: tabularFigures,
     );
-    TextStyle? value({Color? color, FontWeight weight = FontWeight.w500}) =>
-        theme.textTheme.bodySmall?.copyWith(
-          color: color,
-          fontWeight: weight,
-          fontFeatures: tabularFigures,
-          height: 1.25,
-        );
-
-    Widget line(String name, String amount, TextStyle? style) => Row(
-      children: [
-        Expanded(child: Text(name, style: label)),
-        Text(amount, style: style),
-      ],
-    );
-
-    final String balanceText;
-    final Color? balanceColor;
-    if (cancelled) {
-      balanceText = 'Cancelled';
-      balanceColor = scheme.onSurfaceVariant;
-    } else if (settled) {
-      balanceText = 'Settled';
-      balanceColor = context.oc.ready.fg;
-    } else {
-      balanceText = formatInr(balance);
-      balanceColor = scheme.error;
-    }
+    final color = cancelled
+        ? scheme.onSurfaceVariant
+        : settled
+        ? context.oc.ready.fg
+        : scheme.error;
 
     return Semantics(
       container: true,
@@ -398,19 +375,46 @@ class _PaymentLedger extends StatelessWidget {
               ? 'cancelled'
               : settled
               ? 'settled'
-              : 'balance ${formatInr(balance)}'}',
+              : 'balance ${formatInr(item.balance)}'}',
       child: ExcludeSemantics(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 190),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 5,
             children: [
-              line('Total', formatInr(o.totalAmount), value()),
-              line('Paid', formatInr(item.paid), value()),
-              line(
-                'Balance',
-                balanceText,
-                value(color: balanceColor, weight: FontWeight.w700),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: formatInr(
+                        cancelled || settled ? o.totalAmount : item.balance,
+                      ),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: color,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        decoration: cancelled
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    TextSpan(
+                      text: cancelled
+                          ? '  cancelled'
+                          : settled
+                          ? '  paid'
+                          : '  due',
+                      style: muted,
+                    ),
+                  ],
+                ),
+                style: const TextStyle(fontFeatures: tabularFigures),
               ),
+              if (pay.owing) ...[
+                PaidBar(fraction: pay.fraction, height: 4),
+                Text(pay.detail, style: muted),
+              ],
             ],
           ),
         ),

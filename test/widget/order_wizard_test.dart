@@ -8,6 +8,8 @@ import 'package:optical/features/consultants/consultants.dart';
 import 'package:optical/features/customers/customers.dart';
 import 'package:optical/features/orders/orders.dart';
 
+import '../support/memory_draft_store.dart';
+
 const _user = AppUser(
   id: 'u1',
   username: 'staff',
@@ -34,12 +36,19 @@ class _FakeCustomers extends Fake implements CustomerRepository {
 
   @override
   Stream<List<Customer>> watchAll({String query = ''}) => Stream.value(all);
+
+  @override
+  Future<Customer?> getById(String id) async =>
+      all.where((c) => c.id == id).firstOrNull;
 }
 
 class _FakeConsultants extends Fake implements ConsultantRepository {
   @override
   Stream<List<Consultant>> watchAll({String query = ''}) =>
       Stream.value(const []);
+
+  @override
+  Future<Consultant?> getById(String id) async => null;
 }
 
 class _FakeOrders extends Fake implements OrderRepository {
@@ -76,63 +85,74 @@ class _FakeOrders extends Fake implements OrderRepository {
   }
 }
 
+Future<void> _openWizard(
+  WidgetTester tester, {
+  required _FakeOrders orders,
+  required MemoryDraftStore drafts,
+}) async {
+  final router = GoRouter(
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const OrderWizardPage()),
+      GoRoute(
+        path: '/orders/:id',
+        builder: (_, s) =>
+            Scaffold(body: Text('detail ${s.pathParameters['id']}')),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      // A fresh scope each time, as when the page is opened again.
+      key: UniqueKey(),
+      overrides: [
+        authControllerProvider.overrideWith(_FakeAuth.new),
+        customerRepositoryProvider.overrideWithValue(_FakeCustomers()),
+        consultantRepositoryProvider.overrideWithValue(_FakeConsultants()),
+        orderRepositoryProvider.overrideWithValue(orders),
+        orderDraftStoreProvider.overrideWithValue(drafts),
+      ],
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
+  await tester.pumpAndSettle();
+  // In the real app the router keeps the session provider alive.
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(OrderWizardPage)),
+  );
+  await tester.runAsync(() => container.read(authControllerProvider.future));
+}
+
 void main() {
   testWidgets(
     'wizard happy path: customer, skip consultant, total + payment, create',
     (tester) async {
       final orders = _FakeOrders();
-      final router = GoRouter(
-        routes: [
-          GoRoute(path: '/', builder: (_, _) => const OrderWizardPage()),
-          GoRoute(
-            path: '/orders/:id',
-            builder: (_, s) =>
-                Scaffold(body: Text('detail ${s.pathParameters['id']}')),
-          ),
-        ],
-      );
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authControllerProvider.overrideWith(_FakeAuth.new),
-            customerRepositoryProvider.overrideWithValue(_FakeCustomers()),
-            consultantRepositoryProvider.overrideWithValue(_FakeConsultants()),
-            orderRepositoryProvider.overrideWithValue(orders),
-          ],
-          child: MaterialApp.router(routerConfig: router),
-        ),
-      );
-      await tester.pumpAndSettle();
-      // In the real app the router keeps the session provider alive.
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(OrderWizardPage)),
-      );
-      await tester.runAsync(
-        () => container.read(authControllerProvider.future),
-      );
+      final drafts = MemoryDraftStore();
+      await _openWizard(tester, orders: orders, drafts: drafts);
 
       // Step 1: cannot continue without a customer.
-      expect(find.text('Step 1 of 5 · Customer'), findsOneWidget);
+      expect(find.text('Who is it for?'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      expect(find.text('Step 1 of 5 · Customer'), findsOneWidget);
+      expect(find.text('Who is it for?'), findsOneWidget);
+      expect(find.text('Pick or add a customer to continue'), findsOneWidget);
 
       await tester.tap(find.text('Mr Ravi Kumar'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       // Step 2: consultant is optional.
-      expect(find.text('Step 2 of 5 · Consultant'), findsOneWidget);
+      expect(find.text('Which consultant?'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // Step 3: defaults are fine.
-      expect(find.text('Step 3 of 5 · Dates and status'), findsOneWidget);
+      expect(find.text('Dates and status'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // Step 4: a payment above the total is rejected, then fixed.
-      expect(find.text('Step 4 of 5 · Total and payment'), findsOneWidget);
+      expect(find.text('Total and payment'), findsOneWidget);
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Total amount'),
         '5000',
@@ -152,7 +172,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Step 5: review shows the maths, then create.
-      expect(find.text('Step 5 of 5 · Review'), findsOneWidget);
+      expect(find.text('Review'), findsOneWidget);
       expect(find.text('₹5,000'), findsOneWidget);
       expect(find.text('₹3,000'), findsOneWidget); // balance
       await tester.tap(find.text('Create order'));
@@ -168,6 +188,55 @@ void main() {
         'receivedBy': 'u1',
       });
       expect(find.text('detail new-order'), findsOneWidget);
+      // The order exists, so the draft is gone.
+      expect(drafts.read(), isNull);
     },
   );
+
+  testWidgets('every change is saved as a draft and comes back', (
+    tester,
+  ) async {
+    final orders = _FakeOrders();
+    final drafts = MemoryDraftStore();
+    await _openWizard(tester, orders: orders, drafts: drafts);
+
+    // Nothing entered yet: nothing saved, no discard button.
+    expect(drafts.read(), isNull);
+    expect(find.text('Discard draft'), findsNothing);
+
+    await tester.tap(find.text('Mr Ravi Kumar'));
+    await tester.pumpAndSettle();
+    expect(drafts.read()?.customerId, 'c1');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Total amount'),
+      '4200',
+    );
+    await tester.pumpAndSettle();
+    expect(drafts.read()?.step, 3);
+    expect(drafts.read()?.total, '4200');
+
+    // Leave and come back: same step, same values, and a note about it.
+    await tester.pumpWidget(const SizedBox());
+    await _openWizard(tester, orders: orders, drafts: drafts);
+    expect(find.text('Total and payment'), findsOneWidget);
+    expect(find.text('Continuing from your saved draft.'), findsOneWidget);
+    final total = tester.widget<TextFormField>(
+      find.widgetWithText(TextFormField, 'Total amount'),
+    );
+    expect(total.controller?.text, '4200');
+
+    // Discarding clears it and goes back to the start.
+    await tester.tap(find.text('Discard draft'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(drafts.read(), isNull);
+    expect(find.text('Who is it for?'), findsOneWidget);
+  });
 }

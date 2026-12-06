@@ -30,6 +30,9 @@ abstract final class StorageKeys {
   static const sessionUserId = 'session_user_id';
   static const settingsPalette = 'settings_palette';
   static const settingsMode = 'settings_mode';
+
+  /// The unfinished new-order form, so leaving the wizard loses nothing.
+  static const orderDraft = 'order_draft';
 }
 
 /// Password and credential rules.
@@ -89,6 +92,9 @@ abstract final class Sizes {
 
   /// Width of the right-hand column on the order page.
   static const detailSide = 360.0;
+
+  /// Width of the live summary beside the order wizard.
+  static const wizardSummary = 380.0;
 
   /// Space around a list card: left and right, top and bottom.
   static const cardGutterX = 16.0;

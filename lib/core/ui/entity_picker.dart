@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import 'motion.dart';
 import 'widgets.dart';
 
 /// Search-and-pick list used by the order wizard for customers and
@@ -41,23 +43,50 @@ class _EntityPickerState<T> extends State<EntityPicker<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final selected = widget.selected;
     if (selected != null) {
+      // The chosen one, big, with a way to pick again.
       return ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
-          Card(
-            child: ListTile(
-              leading: Icon(
-                Icons.check_circle,
-                color: Theme.of(context).colorScheme.primary,
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: ShapeDecoration(
+              color: scheme.surfaceContainerLowest,
+              shape: squircle(
+                Radii.large,
+                side: BorderSide(color: scheme.primary, width: 1.5),
               ),
-              title: Text(widget.title(selected)),
-              subtitle: Text(widget.subtitle(selected)),
-              trailing: TextButton(
-                onPressed: () => widget.onChanged(null),
-                child: const Text('Change'),
-              ),
+            ),
+            child: Row(
+              spacing: 16,
+              children: [
+                InitialAvatar(widget.title(selected), radius: 28),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        widget.title(selected),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        widget.subtitle(selected),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => widget.onChanged(null),
+                  child: const Text('Change'),
+                ),
+              ],
             ),
           ),
         ],
@@ -72,21 +101,6 @@ class _EntityPickerState<T> extends State<EntityPicker<T>> {
             _stream = widget.search(q);
           }),
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.add),
-              label: Text(widget.addLabel),
-              onPressed: () async {
-                final created = await widget.onAdd();
-                if (created != null) widget.onChanged(created);
-              },
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
         Expanded(
           child: StreamBuilder<List<T>>(
             stream: _stream,
@@ -95,26 +109,138 @@ class _EntityPickerState<T> extends State<EntityPicker<T>> {
               if (list == null) {
                 return const Center(child: CircularProgressIndicator());
               }
-              if (list.isEmpty) {
-                return EmptyState(
-                  icon: Icons.search_off,
-                  message: _query.isEmpty
-                      ? widget.emptyMessage
-                      : 'No match for "$_query"',
-                );
-              }
-              return ListView.builder(
-                itemCount: list.length,
-                itemBuilder: (context, i) => ListTile(
-                  title: Text(widget.title(list[i])),
-                  subtitle: Text(widget.subtitle(list[i])),
-                  onTap: () => widget.onChanged(list[i]),
-                ),
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                children: [
+                  _AddRow(
+                    label: widget.addLabel,
+                    onTap: () async {
+                      final created = await widget.onAdd();
+                      if (created != null) widget.onChanged(created);
+                    },
+                  ),
+                  if (list.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 24),
+                      child: EmptyState(
+                        icon: Icons.search_off,
+                        message: _query.isEmpty
+                            ? widget.emptyMessage
+                            : 'No match for "$_query"',
+                      ),
+                    ),
+                  for (final item in list)
+                    _PickRow(
+                      title: widget.title(item),
+                      subtitle: widget.subtitle(item),
+                      onTap: () => widget.onChanged(item),
+                    ),
+                ],
               );
             },
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "Add new …" as the first row of the list.
+class _AddRow extends StatelessWidget {
+  const _AddRow({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Pressable(
+        radius: Radii.medium,
+        semanticLabel: label,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: ShapeDecoration(
+            color: scheme.primaryContainer.withValues(alpha: 0.5),
+            shape: squircle(Radii.medium),
+          ),
+          child: Row(
+            spacing: 14,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: ShapeDecoration(
+                  color: scheme.primary,
+                  shape: squircle(Radii.small),
+                ),
+                child: Icon(
+                  Icons.add_rounded,
+                  size: 22,
+                  color: scheme.onPrimary,
+                ),
+              ),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: scheme.onPrimaryContainer),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One person in the pick list: avatar, name, a line under it, and a hairline.
+class _PickRow extends StatelessWidget {
+  const _PickRow({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(Radii.medium),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+        ),
+        child: Row(
+          spacing: 14,
+          children: [
+            InitialAvatar(title, radius: 20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleSmall),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+          ],
+        ),
+      ),
     );
   }
 }

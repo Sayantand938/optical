@@ -12,6 +12,8 @@ import 'package:optical/features/customers/customers.dart';
 import 'package:optical/features/orders/orders.dart';
 import 'package:optical/features/profiles/profiles.dart';
 
+import '../support/memory_draft_store.dart';
+
 /// Renders the list and detail pages at phone, tablet and desktop widths with
 /// a real font, so a layout that overflows fails here rather than on screen.
 
@@ -196,6 +198,7 @@ void main() {
           consultantRepositoryProvider.overrideWithValue(_Consultants()),
           userRepositoryProvider.overrideWithValue(_Users()),
           orderRepositoryProvider.overrideWithValue(_Orders()),
+          orderDraftStoreProvider.overrideWithValue(MemoryDraftStore()),
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -282,6 +285,43 @@ void main() {
         expect(find.text('Customers'), findsOneWidget);
         expect(find.text('Phone'), findsOneWidget);
         expect(find.text('Gender'), findsOneWidget);
+      });
+
+      testWidgets('order wizard, every step, $tag', (tester) async {
+        await show(
+          tester,
+          size,
+          const OrderWizardPage(),
+          brightness: brightness,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Who is it for?'), findsOneWidget);
+        Future<void> next(String title) async {
+          await tester.tap(find.text('Next'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(find.text(title), findsOneWidget);
+        }
+
+        await tester.tap(find.textContaining('Ravi Kumar').first);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await next('Which consultant?');
+        await next('Dates and status');
+        await next('Total and payment');
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Total amount'),
+          '12345',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Amount received'),
+          '5000',
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await next('Review');
+        expect(find.text('Create order'), findsOneWidget);
       });
 
       for (final id in ['o1', 'o2', 'o4', 'o5']) {

@@ -13,6 +13,7 @@ import '../features/consultants/consultants.dart';
 import '../features/customers/data/drift_customer_repository.dart';
 import '../features/customers/customers.dart';
 import '../features/orders/data/drift_order_repository.dart';
+import '../features/orders/data/prefs_order_draft_store.dart';
 import '../features/orders/orders.dart';
 import 'database/app_database.dart';
 import 'database/database_location.dart';
@@ -51,6 +52,10 @@ final consultantRepositoryProvider = Provider<ConsultantRepository>(
 
 final orderRepositoryProvider = Provider<OrderRepository>(
   (ref) => DriftOrderRepository(ref.watch(databaseProvider)),
+);
+
+final orderDraftStoreProvider = Provider<OrderDraftStore>(
+  (ref) => PrefsOrderDraftStore(ref.watch(sharedPreferencesProvider)),
 );
 
 final backupServiceProvider = Provider<BackupService>(

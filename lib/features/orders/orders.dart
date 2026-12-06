@@ -2,6 +2,7 @@
 library;
 
 export 'domain/order.dart';
+export 'domain/order_draft.dart';
 export 'domain/order_labels.dart';
 export 'domain/order_repository.dart';
 export 'domain/order_rules.dart';

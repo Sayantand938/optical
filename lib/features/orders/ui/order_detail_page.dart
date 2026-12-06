@@ -482,13 +482,6 @@ class _Payments extends ConsumerWidget {
   }
 }
 
-IconData _methodIcon(PaymentMethod m) => switch (m) {
-  PaymentMethod.cash => Icons.payments_outlined,
-  PaymentMethod.upi => Icons.qr_code_2_rounded,
-  PaymentMethod.card => Icons.credit_card_rounded,
-  PaymentMethod.bankTransfer => Icons.account_balance_outlined,
-};
-
 /// One payment on a vertical timeline.
 class _PaymentRow extends ConsumerWidget {
   const _PaymentRow({required this.payment, required this.last, this.menu});
@@ -520,7 +513,7 @@ class _PaymentRow extends ConsumerWidget {
                     shape: squircle(11),
                   ),
                   child: Icon(
-                    _methodIcon(payment.method),
+                    paymentMethodIcon(payment.method),
                     size: 17,
                     color: scheme.onPrimaryContainer,
                   ),

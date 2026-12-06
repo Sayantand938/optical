@@ -297,3 +297,11 @@ class PaidBar extends StatelessWidget {
     );
   }
 }
+
+/// Icon for how a payment was made.
+IconData paymentMethodIcon(PaymentMethod m) => switch (m) {
+  PaymentMethod.cash => Icons.payments_outlined,
+  PaymentMethod.upi => Icons.qr_code_2_rounded,
+  PaymentMethod.card => Icons.credit_card_rounded,
+  PaymentMethod.bankTransfer => Icons.account_balance_outlined,
+};

@@ -13,6 +13,12 @@ Future<void> main() async {
     overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
   );
   await seedDevAccountsIfEmpty(container.read(userRepositoryProvider));
+  await seedDevDataIfEmpty(
+    users: container.read(userRepositoryProvider),
+    customers: container.read(customerRepositoryProvider),
+    consultants: container.read(consultantRepositoryProvider),
+    orders: container.read(orderRepositoryProvider),
+  );
   runApp(
     UncontrolledProviderScope(container: container, child: const OpticalApp()),
   );

@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Also done:** every page is on the new look (bento tiles, `HeroPanel`, `StatCard`, `FieldTile`), including the phone orders list, the customers and consultants lists, the add / edit person forms, Settings, Users and Backup. The refactor plan in `docs/REFACTOR_PLAN.md` is implemented except 3.8 (measure startup), 3.9 (`select` / `const` scoping) and the build_runner caching in 4.4.
 - **Also done:** prescription (one per order: a wizard step, an order-page card and an edit page) and the invoice (print, share or save as PDF from the order page).
 - **Planned:** `docs/IMPROVEMENT_PLAN.md` (fixes, refactoring, QoL, UI/UX, performance, recommendations), to run step by step in its "Suggested order". Its R1 (versioned migrations) comes before items.
+- **Planned:** `docs/REORG_PLAN.md` (single-responsibility files, a `state/` layer, per-feature `providers.dart`, `lib/app`, orders split into sub-modules). No behaviour changes; its section 5 says how it interleaves with the improvement plan.
 - **Next:** items, which needs a design round first.
 - Items are deliberately undesigned; don't invent them. Until they exist the invoice bills the order as one amount.
 

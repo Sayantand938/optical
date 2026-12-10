@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Also done:** the UI redesign of the customer and consultant profiles, the order detail page and the new-order wizard (bento layouts on wide windows and phones, minimal timeline and payment column); wizard progress saved as a draft; sample data for development (debug builds).
 - **Also done:** every page is on the new look (bento tiles, `HeroPanel`, `StatCard`, `FieldTile`), including the phone orders list, the customers and consultants lists, the add / edit person forms, Settings, Users and Backup. The refactor plan in `docs/REFACTOR_PLAN.md` is implemented except 3.8 (measure startup), 3.9 (`select` / `const` scoping) and the build_runner caching in 4.4.
 - **Also done:** prescription (one per order: a wizard step, an order-page card and an edit page) and the invoice (print, share or save as PDF from the order page).
+- **Planned:** `docs/IMPROVEMENT_PLAN.md` (fixes, refactoring, QoL, UI/UX, performance, recommendations), to run step by step in its "Suggested order". Its R1 (versioned migrations) comes before items.
 - **Next:** items, which needs a design round first.
 - Items are deliberately undesigned; don't invent them. Until they exist the invoice bills the order as one amount.
 
